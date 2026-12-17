@@ -1,0 +1,3348 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>期望違背視角下的 AI 輔助親密關係道歉｜碩士論文計畫書口試互動簡報</title>
+  <style>
+    :root {
+      --navy: #1B3664;
+      --navy-dark: #122546;
+      --navy-mid: #274B87;
+      --ice: #EBF2FA;
+      --ice-strong: #D6E6F7;
+      --ink: #111827;
+      --muted: #4B5563;
+      --subtle: #6B7280;
+      --border: #CBD5E1;
+      --line: #1F2937;
+      --bg-stage: #E2E8F0;
+      --white: #FFFFFF;
+      --pos: #0F766E;
+      --pos-bg: #CCFBF1;
+      --neg: #B91C1C;
+      --neg-bg: #FEE2E2;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --font: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Heiti TC", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      background: #0F172A;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    /* App Shell */
+    .app-shell {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 35%, #1E293B 0%, #0F172A 100%);
+      position: relative;
+    }
+
+    /* Top Minimal Bar */
+    .topbar {
+      height: 46px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+      font-size: 13px;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .deck-badge {
+      background: var(--navy);
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .chapter-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .chap-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94A3B8;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: var(--font);
+      white-space: nowrap;
+      transition: all .15s ease;
+    }
+    .chap-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .chap-btn.active {
+      color: #fff;
+      background: rgba(27, 54, 100, 0.85);
+      border-color: rgba(147, 197, 253, 0.35);
+      font-weight: 700;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tool-btn {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #E2E8F0;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: var(--font);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all .15s ease;
+    }
+    .tool-btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .tool-btn.active { background: #2563EB; border-color: #60A5FA; color: #fff; }
+
+    /* Stage Wrapper */
+    .stage-viewport {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .slide-stage {
+      width: 1280px;
+      height: 720px;
+      background: var(--white);
+      border-radius: 8px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* Laser pointer */
+    .laser-dot {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FF3B30 0%, #DC2626 55%, rgba(220,38,38,0) 100%);
+      box-shadow: 0 0 14px 4px rgba(239, 68, 68, 0.65);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+    body.laser-on .slide-stage { cursor: none; }
+    body.laser-on .laser-dot { display: block; }
+
+    /* Individual Slides */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 40px 56px 38px 56px;
+      display: none;
+      flex-direction: column;
+      background: var(--white);
+      user-select: text;
+    }
+    .slide.active {
+      display: flex;
+      animation: slideFadeIn .22s ease-out;
+    }
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide Header Standard */
+    .slide-header {
+      margin-bottom: 22px;
+      flex-shrink: 0;
+    }
+    .slide-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .slide-title {
+      font-size: 36px;
+      font-weight: 800;
+      color: #0B1120;
+      margin: 0 0 10px 0;
+      letter-spacing: -0.3px;
+    }
+    .interactive-hint {
+      font-size: 12.5px;
+      color: var(--navy);
+      background: var(--ice);
+      border: 1px solid #BFDBFE;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .header-rule {
+      height: 2px;
+      background: #1F2937;
+      position: relative;
+      width: 100%;
+    }
+    .header-rule::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: -2px;
+      width: 118px;
+      height: 6px;
+      background: var(--navy);
+    }
+
+    .slide-footer-num {
+      position: absolute;
+      right: 48px;
+      bottom: 20px;
+      font-size: 14px;
+      color: #64748B;
+      font-weight: 600;
+    }
+
+    /* Reusable Components */
+    .navy-tag {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ice-box {
+      background: var(--ice);
+      border-radius: 4px;
+    }
+    .bordered-card {
+      border: 1.5px solid #334155;
+      background: #fff;
+      transition: all .18s ease;
+    }
+    .interactive-card {
+      cursor: pointer;
+    }
+    .interactive-card:hover {
+      border-color: var(--navy);
+      box-shadow: 0 8px 20px rgba(27, 54, 100, 0.1);
+      transform: translateY(-2px);
+    }
+    .interactive-card.is-selected {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(27, 54, 100, 0.18);
+      background: #F8FBFF;
+    }
+
+    .pill-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: all .15s ease;
+    }
+    .pill-btn:hover { border-color: var(--navy); color: var(--navy); }
+    .pill-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    /* Bottom Control Bar */
+    .bottombar {
+      height: 48px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.94);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      color: #CBD5E1;
+      font-size: 13px;
+      flex-shrink: 0;
+      z-index: 40;
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-arrow {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: background .15s;
+    }
+    .nav-arrow:hover:not(:disabled) { background: var(--navy); }
+    .nav-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
+    .progress-track {
+      flex: 1;
+      max-width: 460px;
+      margin: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-bar-outer {
+      flex: 1;
+      height: 6px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, #60A5FA, #3B82F6);
+      border-radius: 999px;
+      transition: width .2s ease;
+    }
+    .slide-counter {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: #F8FAFC;
+      min-width: 58px;
+      text-align: center;
+    }
+    .shortcut-hints {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: #94A3B8;
+    }
+    .kbd {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #E2E8F0;
+      font-family: monospace;
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      right: 18px;
+      bottom: 60px;
+      width: 420px;
+      max-width: calc(100vw - 36px);
+      max-height: 55vh;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(147, 197, 253, 0.3);
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      color: #E2E8F0;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+    .notes-drawer.open { display: flex; }
+    .notes-head {
+      padding: 10px 14px;
+      background: rgba(27, 54, 100, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .notes-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+    .notes-body h4 {
+      margin: 0 0 6px 0;
+      color: #93C5FD;
+      font-size: 13px;
+    }
+    .notes-body p, .notes-body li { color: #E2E8F0; margin: 0 0 8px 0; }
+    .notes-body ul { padding-left: 18px; margin: 0 0 10px 0; }
+
+    /* Overview Grid Modal */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.94);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      padding: 24px 36px;
+      overflow-y: auto;
+    }
+    .overview-modal.open { display: flex; }
+    .overview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .ov-card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 14px 16px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all .15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 120px;
+    }
+    .ov-card:hover { transform: translateY(-2px); border-color: #60A5FA; }
+    .ov-card.current { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35); }
+    .ov-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--ice);
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .ov-title { font-size: 15px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+    .ov-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    /* Specific Slide Styles */
+    /* Slide 1 */
+    .s1-wrap {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      align-items: center;
+      height: 100%;
+      gap: 36px;
+      padding: 10px 0;
+    }
+    .s1-badge {
+      background: var(--navy);
+      color: #fff;
+      padding: 9px 32px;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 26px;
+      letter-spacing: 1px;
+    }
+    .s1-title {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.28;
+      color: #0B1120;
+      margin: 0 0 16px 0;
+    }
+    .s1-en {
+      font-size: 17px;
+      line-height: 1.5;
+      color: #374151;
+      margin: 0 0 42px 0;
+    }
+    .s1-divider {
+      height: 1.5px;
+      background: #1F2937;
+      margin-bottom: 22px;
+    }
+    .s1-author {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0B1120;
+      margin-bottom: 10px;
+    }
+    .s1-meta {
+      font-size: 17px;
+      color: #374151;
+      line-height: 1.7;
+    }
+    .s1-quick-jump {
+      margin-top: 22px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Slide 2 */
+    .s2-grid {
+      display: grid;
+      grid-template-columns: 1fr 28px 1fr 28px 1fr;
+      align-items: stretch;
+      flex: 1;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .s2-card {
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+    }
+    .s2-card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .num-sq {
+      width: 36px;
+      height: 36px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .s2-card-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .s2-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 17px;
+      line-height: 1.65;
+      color: #1F2937;
+    }
+    .s2-list li { margin-bottom: 14px; }
+    .s2-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #1F2937;
+    }
+    .s2-insight-bar {
+      margin-top: 14px;
+      background: var(--ice);
+      border-left: 5px solid var(--navy);
+      padding: 11px 18px;
+      font-size: 15px;
+      color: #1E293B;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Slide 3 */
+    .s3-grid {
+      display: grid;
+      grid-template-columns: 1.68fr 1fr;
+      gap: 28px;
+      flex: 1;
+      margin-top: 6px;
+    }
+    .s3-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      justify-content: space-between;
+    }
+    .s3-row {
+      display: grid;
+      grid-template-columns: 132px 1fr;
+      border: 1.5px solid #334155;
+      flex: 1;
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .s3-row:hover { border-color: var(--navy); box-shadow: 0 6px 16px rgba(27,54,100,0.09); }
+    .s3-row.is-selected { box-shadow: 0 0 0 3px rgba(27,54,100,0.2); border-color: var(--navy); }
+    .s3-row-label {
+      background: var(--navy);
+      color: #fff;
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .s3-row-body {
+      padding: 16px 20px;
+      font-size: 16.5px;
+      line-height: 1.58;
+      display: flex;
+      align-items: center;
+      background: #fff;
+    }
+    .s3-problem {
+      background: var(--ice);
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+    }
+    .s3-problem-badge {
+      background: var(--navy);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      padding: 12px 24px;
+      text-align: center;
+      align-self: center;
+      margin-bottom: 30px;
+      width: 78%;
+    }
+    .s3-problem-text {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.68;
+      color: #0F172A;
+      margin-bottom: auto;
+    }
+    .s3-dynamic-note {
+      margin-top: 18px;
+      padding: 12px 14px;
+      background: #fff;
+      border-left: 4px solid var(--navy);
+      font-size: 14px;
+      line-height: 1.55;
+      color: #1E293B;
+    }
+
+    /* Slide 4 */
+    .s4-purpose {
+      background: var(--ice);
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+    .s4-purpose-badge {
+      background: var(--navy);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 10px 24px;
+      white-space: nowrap;
+    }
+    .s4-purpose-text {
+      font-size: 16.5px;
+      line-height: 1.6;
+      color: #111827;
+    }
+    .hl-token {
+      padding: 1px 4px;
+      border-radius: 4px;
+      transition: all .2s;
+    }
+    .hl-token.lit {
+      background: #FDE047;
+      color: #0B1120;
+      font-weight: 800;
+      box-shadow: 0 0 0 2px #FACC15;
+    }
+    .s4-bottom {
+      display: grid;
+      grid-template-columns: 1.85fr 0.85fr;
+      gap: 26px;
+      flex: 1;
+      align-items: stretch;
+    }
+    .s4-rqs {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .s4-rq-row {
+      display: grid;
+      grid-template-columns: 122px 1fr;
+      border: 1.5px solid #334155;
+      flex: 1;
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .s4-rq-row:hover { border-color: var(--navy); transform: translateX(3px); }
+    .s4-rq-row.is-selected { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(27,54,100,0.2); }
+    .s4-rq-label {
+      background: var(--navy);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .s4-rq-sub { font-size: 11.5px; font-weight: 600; color: #BFDBFE; }
+    .s4-rq-body {
+      padding: 14px 18px;
+      font-size: 15.8px;
+      line-height: 1.55;
+      display: flex;
+      align-items: center;
+      background: #fff;
+    }
+    .s4-right-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+    }
+    .s4-map-card {
+      width: 100%;
+      background: var(--ice);
+      border-left: 4px solid var(--navy);
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Slide 5 */
+    .s5-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 28px;
+      flex: 1;
+    }
+    .s5-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .s5-card {
+      border: 1.5px solid #334155;
+      padding: 18px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .s5-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .s5-card p {
+      margin: 0;
+      font-size: 15.8px;
+      line-height: 1.58;
+      color: #1F2937;
+    }
+    .s5-flow-panel {
+      background: var(--ice);
+      padding: 26px 26px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .evt-box {
+      width: 88%;
+      background: #fff;
+      border: 1.5px solid #334155;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 15.5px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+    .evt-box.navy {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      font-weight: 800;
+    }
+    .evt-branches {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      width: 100%;
+    }
+    .evt-branch-btn {
+      padding: 13px 10px;
+      border: 2px solid #334155;
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 700;
+      transition: all .18s;
+    }
+    .evt-branch-btn.pos.active {
+      background: var(--ice-strong);
+      border-color: var(--pos);
+      color: #064E3B;
+      box-shadow: 0 0 0 3px rgba(15,118,110,0.2);
+    }
+    .evt-branch-btn.neg.active {
+      background: var(--neg-bg);
+      border-color: var(--neg);
+      color: #7F1D1D;
+      box-shadow: 0 0 0 3px rgba(185,28,28,0.18);
+    }
+    .evt-sim-readout {
+      width: 100%;
+      background: #fff;
+      border-left: 4px solid var(--navy);
+      padding: 10px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #1E293B;
+    }
+
+    /* Slide 6 */
+    .s6-diagram-wrap {
+      border: 1.5px solid #334155;
+      padding: 10px 16px 8px 16px;
+      background: #fff;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .s6-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .s6-caption {
+      text-align: center;
+      font-size: 13px;
+      color: #64748B;
+      margin-top: 2px;
+    }
+    .s6-inspector {
+      background: #F8FAFC;
+      border: 1.5px solid var(--navy);
+      border-radius: 6px;
+      padding: 9px 16px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 44px;
+    }
+    .s6-cards {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      flex: 1;
+    }
+    .s6-var-card {
+      background: var(--ice);
+      padding: 12px 14px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all .15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .s6-var-card:hover, .s6-var-card.active {
+      border-color: var(--navy);
+      background: #E0ECFA;
+    }
+    .s6-var-role { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .s6-var-name { font-size: 16.5px; font-weight: 800; color: #0B1120; margin-bottom: 6px; line-height: 1.3; }
+    .s6-var-desc { font-size: 12.5px; color: #374151; line-height: 1.4; }
+
+    /* SVG Interactive classes */
+    .svg-node { cursor: pointer; transition: opacity .2s; }
+    .svg-node:hover rect, .svg-node:hover ellipse { stroke: #2563EB; stroke-width: 2.5; }
+    .svg-node.active rect, .svg-node.active ellipse { fill: #DBEAFE; stroke: var(--navy); stroke-width: 2.8; }
+    .svg-path { transition: all .22s; cursor: pointer; }
+    .svg-path.lit line, .svg-path.lit path { stroke: #2563EB; stroke-width: 3.4; }
+    .svg-path.lit text { fill: #1D4ED8; font-weight: 900; }
+
+    /* Slide 7 */
+    .s7-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+      flex: 1;
+    }
+    .s7-col {
+      display: flex;
+      flex-direction: column;
+      border-right: 1.5px dashed #94A3B8;
+      padding-right: 22px;
+    }
+    .s7-col:last-child { border-right: none; padding-right: 0; }
+    .s7-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .s7-badge {
+      background: var(--navy);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 6px 12px;
+      white-space: nowrap;
+    }
+    .s7-htitle { font-size: 20px; font-weight: 800; color: var(--navy); }
+    .s7-lead { font-size: 14.5px; font-weight: 700; line-height: 1.5; margin-bottom: 10px; color: #111827; }
+    .s7-ul { margin: 0 0 12px 0; padding-left: 18px; font-size: 14px; line-height: 1.55; color: #1F2937; flex: 1; }
+    .s7-ul li { margin-bottom: 8px; }
+    .s7-hbox {
+      background: var(--ice-strong);
+      padding: 14px 16px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #0F172A;
+      margin-bottom: 8px;
+    }
+    .s7-hbox-title { font-weight: 900; color: var(--navy); font-size: 16px; margin-bottom: 4px; }
+    .s7-ref { font-size: 12px; color: #64748B; line-height: 1.4; }
+    .s7-sim-toggle {
+      display: flex;
+      gap: 6px;
+      margin: 6px 0 8px 0;
+    }
+    .s7-sim-btn {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-family: var(--font);
+      border-radius: 5px;
+    }
+    .s7-sim-btn.active.ok { background: var(--pos-bg); border-color: var(--pos); color: #064E3B; }
+    .s7-sim-btn.active.bad { background: var(--neg-bg); border-color: var(--neg); color: #7F1D1D; }
+    .s7-sim-box {
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 5px;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    /* Slide 8 */
+    .s8-grid {
+      display: grid;
+      grid-template-columns: 1.68fr 1fr;
+      gap: 24px;
+      flex: 1;
+    }
+    .s8-left {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .s8-hrow {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      border: 1.5px solid #334155;
+      flex: 1;
+      cursor: pointer;
+      transition: all .16s;
+    }
+    .s8-hrow:hover { border-color: var(--navy); }
+    .s8-hrow.active { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(27,54,100,0.2); }
+    .s8-hnum {
+      background: var(--navy);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .s8-hbody {
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #fff;
+    }
+    .s8-htitle { font-size: 19px; font-weight: 800; color: #0B1120; margin-bottom: 6px; }
+    .s8-hdesc { font-size: 14.8px; line-height: 1.5; color: #1F2937; margin-bottom: 6px; }
+    .s8-href { font-size: 12.5px; color: #64748B; }
+    .s8-right {
+      background: var(--ice);
+      padding: 22px 22px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color .16s;
+    }
+    .s8-right.active { border-color: var(--navy); }
+    .s8-right-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .s8-h7-badge { background: var(--navy); color: #fff; font-size: 18px; font-weight: 800; padding: 6px 14px; }
+    .s8-h7-box {
+      background: var(--ice-strong);
+      border-top: 1.5px solid #64748B;
+      padding: 14px 14px;
+      margin-top: 12px;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    /* Slide 9 */
+    .s9-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+    }
+    .academic-table th {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 14px;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid #334155;
+    }
+    .academic-table td {
+      padding: 10px 14px;
+      border: 1px solid #334155;
+      vertical-align: middle;
+      line-height: 1.48;
+    }
+    .s9-row { cursor: pointer; transition: background .15s; }
+    .s9-row:hover { background: #F1F5F9; }
+    .s9-row.dimmed { opacity: 0.28; }
+    .s9-row.active-row { background: #EFF6FF; outline: 2px solid var(--navy); }
+    .s9-hcell {
+      background: var(--ice);
+      color: var(--navy);
+      font-weight: 900;
+      font-size: 18px;
+      text-align: center;
+      width: 72px;
+    }
+    .s9-footnote { margin-top: 10px; font-size: 13.5px; color: #64748B; }
+    .s9-detail-strip {
+      margin-top: 10px;
+      background: var(--ice);
+      border-left: 4px solid var(--navy);
+      padding: 9px 14px;
+      font-size: 13.5px;
+      color: #1E293B;
+    }
+
+    /* Slide 10 */
+    .s10-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 28px;
+      flex: 1;
+    }
+    .s10-left {
+      display: flex;
+      flex-direction: column;
+      border-right: 1.5px dashed #94A3B8;
+      padding-right: 24px;
+    }
+    .s10-subhead { font-size: 20px; font-weight: 800; color: var(--navy); margin: 0 0 8px 0; }
+    .s10-matrix td.cell-group {
+      cursor: pointer;
+      text-align: center;
+      font-weight: 700;
+      font-size: 16px;
+      transition: all .15s;
+    }
+    .s10-matrix td.cell-group:hover { background: #DBEAFE; }
+    .s10-matrix td.cell-group.active {
+      background: var(--navy);
+      color: #fff;
+    }
+    .s10-cell-info {
+      margin-top: 10px;
+      background: #F8FAFC;
+      border: 1.5px solid var(--navy);
+      padding: 10px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      min-height: 64px;
+    }
+    .s10-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 12px;
+    }
+    .kpi-card {
+      background: var(--ice);
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .kpi-num { font-size: 40px; font-weight: 900; color: var(--navy); line-height: 1.05; }
+    .kpi-label { font-size: 13.5px; font-weight: 800; color: #1F2937; margin-top: 6px; }
+    .s10-ul {
+      margin: 6px 0 0 0;
+      padding-left: 20px;
+      font-size: 16px;
+      line-height: 1.62;
+      color: #1F2937;
+    }
+    .s10-ul li { margin-bottom: 12px; }
+
+    /* Slide 11 */
+    .s11-grid {
+      display: grid;
+      grid-template-columns: 1.8fr 0.85fr;
+      gap: 24px;
+      flex: 1;
+    }
+    .s11-left { display: flex; flex-direction: column; }
+    .s11-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .line-phone {
+      border: 2px solid #334155;
+      border-radius: 18px;
+      background: #7494C0;
+      padding: 14px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .line-header {
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.25);
+      padding-bottom: 8px;
+    }
+    .line-sys-note {
+      align-self: center;
+      background: rgba(15, 23, 42, 0.35);
+      color: #fff;
+      font-size: 12px;
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+    .line-bubble-partner {
+      background: #fff;
+      color: #111827;
+      padding: 12px 16px;
+      border-radius: 14px 14px 14px 4px;
+      max-width: 90%;
+      font-size: 14.2px;
+      line-height: 1.62;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .line-ai-slot {
+      background: #DBEAFE;
+      border: 1.5px dashed #1D4ED8;
+      color: #1E3A8A;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      display: inline;
+    }
+    .s11-design {
+      background: var(--ice);
+      padding: 20px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .s11-design h3 { margin: 0 0 14px 0; font-size: 20px; font-weight: 800; color: var(--navy); }
+    .s11-design ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.62; }
+    .s11-design li { margin-bottom: 12px; }
+
+    /* Slide 12 */
+    .s12-grid {
+      display: grid;
+      grid-template-columns: 1.78fr 0.85fr;
+      gap: 22px;
+      flex: 1;
+    }
+    .s12-builder-controls {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .s12-ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .s12-ctrl-label { font-size: 13px; font-weight: 800; color: var(--navy); margin-right: 4px; }
+    .s12-preview-card {
+      border: 2px solid var(--navy);
+      border-radius: 8px;
+      padding: 18px 22px;
+      background: #fff;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(27, 54, 100, 0.08);
+    }
+    .s12-preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+    .s12-group-tag {
+      background: var(--navy);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .s12-consistency-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .s12-consistency-pill.match { background: var(--pos-bg); color: #064E3B; }
+    .s12-consistency-pill.mismatch { background: var(--neg-bg); color: #7F1D1D; }
+    .s12-consistency-pill.neutral { background: #E2E8F0; color: #334155; }
+    .s12-msg-box {
+      font-size: 17px;
+      line-height: 1.72;
+      color: #111827;
+      background: #F8FAFC;
+      padding: 16px 18px;
+      border-radius: 6px;
+      border-left: 5px solid var(--navy);
+    }
+    .clause-motive {
+      background: #FEF08A;
+      padding: 2px 4px;
+      border-bottom: 2px solid #CA8A04;
+      font-weight: 700;
+    }
+    .clause-assist {
+      background: #DBEAFE;
+      padding: 2px 4px;
+      border-bottom: 2px solid #2563EB;
+      font-weight: 700;
+    }
+    .s12-legend {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      margin-top: 10px;
+      color: #374151;
+    }
+    .s12-right {
+      background: var(--ice);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .s12-check-answer {
+      background: #fff;
+      border-left: 4px solid var(--pos);
+      padding: 9px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    /* Slide 13 */
+    .s13-grid {
+      display: grid;
+      grid-template-columns: 1.85fr 0.78fr;
+      gap: 24px;
+      flex: 1;
+    }
+    .s13-row { cursor: pointer; transition: background .15s; }
+    .s13-row:hover { background: #F1F5F9; }
+    .s13-row.active { background: #EFF6FF; }
+    .s13-note {
+      background: var(--ice);
+      padding: 13px 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #1F2937;
+      margin-top: 12px;
+    }
+    .s13-demo-box {
+      border: 1.5px solid var(--navy);
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .likert-scale {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0;
+      gap: 4px;
+    }
+    .likert-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--navy);
+      background: #fff;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .likert-dot.active { background: var(--navy); color: #fff; }
+
+    /* Slide 14 */
+    .s14-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 1fr 1fr;
+      gap: 20px;
+      flex: 1;
+    }
+    .s14-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all .18s;
+    }
+    .s14-card.top { border: 1.5px solid #334155; background: #fff; }
+    .s14-card.bot { background: var(--ice); border: 1.5px solid transparent; }
+    .s14-card.dimmed { opacity: 0.28; }
+    .s14-tag {
+      background: var(--navy);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 5px 16px;
+      display: inline-block;
+      margin-bottom: 10px;
+      align-self: flex-start;
+    }
+    .s14-title { font-size: 20px; font-weight: 800; color: #0B1120; margin-bottom: 8px; }
+    .s14-desc { font-size: 14.5px; line-height: 1.52; color: #1F2937; flex: 1; }
+    .s14-foot { font-size: 12.8px; color: #64748B; margin-top: 8px; }
+
+    /* Slide 15 */
+    .s15-flow-top {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .s15-flow-mid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .flow-step {
+      border: 1.5px solid #334155;
+      background: #fff;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all .15s;
+      position: relative;
+    }
+    .flow-step.highlight { background: var(--ice); }
+    .flow-step:hover { border-color: var(--navy); transform: translateY(-2px); }
+    .flow-step.active {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(27,54,100,0.25);
+      background: #EFF6FF;
+    }
+    .flow-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .flow-num {
+      width: 24px;
+      height: 24px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .flow-title { font-size: 15.5px; font-weight: 800; color: #0B1120; }
+    .flow-desc { font-size: 13px; line-height: 1.4; color: #374151; }
+    .s15-inspector {
+      background: #F8FAFC;
+      border-left: 5px solid var(--navy);
+      padding: 10px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .s15-bottom {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      flex: 1;
+    }
+    .s15-panel {
+      background: var(--ice);
+      padding: 14px 18px;
+    }
+    .s15-panel h4 { margin: 0 0 8px 0; font-size: 17px; font-weight: 800; color: var(--navy); }
+    .s15-panel ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; }
+
+    /* Slide 16 */
+    .s16-grid {
+      display: grid;
+      grid-template-columns: 1.68fr 1fr;
+      gap: 26px;
+      flex: 1;
+    }
+    .s16-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .s16-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      border: 1.5px solid #334155;
+      flex: 1;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .s16-row.active { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(27,54,100,0.2); }
+    .s16-num {
+      background: var(--navy);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .s16-body {
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #fff;
+    }
+    .s16-title { font-size: 18.5px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .s16-desc { font-size: 14.8px; line-height: 1.55; color: #1F2937; }
+    .s16-right {
+      background: var(--ice);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+    .s16-right h3 { margin: 0 0 14px 0; font-size: 23px; font-weight: 800; color: var(--navy); }
+    .s16-contrib-box {
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .s16-contrib-box.active {
+      background: #fff;
+      border-color: var(--navy);
+      box-shadow: 0 4px 12px rgba(27,54,100,0.08);
+    }
+
+    /* Slide 17 */
+    .s17-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .s17-rule { width: 420px; height: 2px; background: #1F2937; margin: 22px 0; }
+    .s17-thanks { font-size: 54px; font-weight: 900; color: #0B1120; margin: 0 0 12px 0; letter-spacing: -0.5px; }
+    .s17-zh { font-size: 30px; font-weight: 800; color: var(--navy); margin: 0; }
+    .s17-meta { font-size: 18px; color: #374151; margin-top: 8px; }
+    .s17-dept { font-size: 16px; color: #64748B; margin-top: 10px; }
+    .s17-qa-bar {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="deck-badge">碩士計畫書口試</span>
+      <nav class="chapter-nav" aria-label="簡報章節">
+        <button class="chap-btn" data-jump="1">封面</button>
+        <button class="chap-btn" data-jump="2">緒論與動機 (2–4)</button>
+        <button class="chap-btn" data-jump="5">理論與架構 (5–6)</button>
+        <button class="chap-btn" data-jump="7">研究假設 (7–9)</button>
+        <button class="chap-btn" data-jump="10">實驗與操弄 (10–12)</button>
+        <button class="chap-btn" data-jump="13">測量與流程 (13–15)</button>
+        <button class="chap-btn" data-jump="16">分析與貢獻 (16–17)</button>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <button class="tool-btn" id="btnOverview" title="全部投影片總覽 (G)">⊞ 總覽 (G)</button>
+      <button class="tool-btn" id="btnNotes" title="口試講稿與備忘 (N)">📝 講稿 (N)</button>
+      <button class="tool-btn" id="btnLaser" title="雷射指標 (L)">🔴 指標 (L)</button>
+      <button class="tool-btn" id="btnFullscreen" title="全螢幕簡報 (F)">⛶ 全螢幕 (F)</button>
+    </div>
+  </header>
+
+  <!-- Stage Viewport -->
+  <main class="stage-viewport" id="stageViewport">
+    <div class="slide-stage" id="slideStage">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide active" data-slide="1" data-title="封面｜期望違背視角下的 AI 輔助親密關係道歉">
+        <div class="s1-wrap">
+          <div>
+            <div class="s1-badge">碩士學位論文計畫書口試</div>
+            <h1 class="s1-title">期望違背視角下的 AI 輔助親密關係道歉：<br>使用動機與協助程度對寬恕意願的影響</h1>
+            <p class="s1-en">AI-Assisted Apologies in Romantic Relationships from the Perspective of Expectancy Violations Theory: Effects of Motives for AI Use and AI Assistance Level on Willingness to Forgive</p>
+            <div class="s1-divider"></div>
+            <div class="s1-author">國防大學新聞學系 顏廷維</div>
+            <div class="s1-meta">
+              指導老師 孫懋嘉 副教授<br>
+              115 年 11 月 20 日
+            </div>
+            <div class="s1-quick-jump">
+              <button class="pill-btn active" onclick="goToSlide(2)">開始簡報 →</button>
+              <button class="pill-btn" onclick="goToSlide(6)">跳至研究架構</button>
+              <button class="pill-btn" onclick="goToSlide(12)">跳至操弄組裝器</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:center;align-items:center;">
+            <svg viewBox="0 0 360 360" width="330" height="330" aria-label="AI輔助親密關係道歉示意圖">
+              <rect x="44" y="54" width="244" height="106" rx="18" fill="#EBF2FA" stroke="#111827" stroke-width="4.5"/>
+              <path d="M220 160 L254 190 L248 160" fill="#EBF2FA" stroke="#111827" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M222 158 L248 158" stroke="#EBF2FA" stroke-width="6"/>
+              <line x1="76" y1="86" x2="210" y2="86" stroke="#1B3664" stroke-width="7" stroke-linecap="round"/>
+              <line x1="76" y1="110" x2="256" y2="110" stroke="#111827" stroke-width="7" stroke-linecap="round"/>
+              <line x1="76" y1="134" x2="180" y2="134" stroke="#111827" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="288" cy="56" r="28" fill="#1B3664" stroke="#111827" stroke-width="4"/>
+              <text x="288" y="64" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800">AI</text>
+              <!-- Left person -->
+              <circle cx="96" cy="226" r="30" fill="#FFFFFF" stroke="#111827" stroke-width="4"/>
+              <path d="M36 332 C36 278, 156 278, 156 332 Z" fill="#D6E6F7" stroke="#111827" stroke-width="4"/>
+              <!-- Cracked heart -->
+              <path d="M180 282 C164 260, 144 268, 144 286 C144 304, 180 326, 180 326 C180 326, 216 304, 216 286 C216 268, 196 260, 180 282 Z" fill="#FFFFFF" stroke="#111827" stroke-width="3.5"/>
+              <polyline points="180,282 175,295 184,304 178,322" fill="none" stroke="#1B3664" stroke-width="3" stroke-linecap="round"/>
+              <!-- Right person -->
+              <circle cx="264" cy="226" r="30" fill="#FFFFFF" stroke="#111827" stroke-width="4"/>
+              <path d="M204 332 C204 278, 324 278, 324 332 Z" fill="#1B3664" stroke="#111827" stroke-width="4"/>
+              <line x1="20" y1="332" x2="340" y2="332" stroke="#111827" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="slide-footer-num">1</div>
+      </section>
+
+      <!-- SLIDE 2: 研究背景 -->
+      <section class="slide" data-slide="2" data-title="研究背景">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">研究背景</h2>
+            <span class="interactive-hint">💡 點擊各階段卡片聚焦核心張力</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s2-grid">
+          <div class="bordered-card interactive-card s2-card is-selected" data-s2="1" onclick="selectS2(1)">
+            <div class="s2-card-head">
+              <div class="num-sq">1</div>
+              <div class="s2-card-title">關係貶值</div>
+            </div>
+            <ul class="s2-list">
+              <li>親密關係中發生批評、爽約、欺騙⋯等，都可能讓伴侶<strong>覺得自己不被重視</strong>。</li>
+              <li>冒犯事件以批評最常見，共同核心是<strong>關係貶值</strong>（Leary et al., 1998）。</li>
+            </ul>
+          </div>
+          <div class="s2-arrow">→</div>
+          <div class="bordered-card interactive-card s2-card" data-s2="2" onclick="selectS2(2)">
+            <div class="s2-card-head">
+              <div class="num-sq">2</div>
+              <div class="s2-card-title">道歉的代價</div>
+            </div>
+            <ul class="s2-list">
+              <li>道歉包括承認過錯、表達懊悔、提供補償等，都要付出代價。例如：承擔面子受損、投入情緒與心力。</li>
+              <li>接收者藉由這些代價反推發送者的誠意。</li>
+              <li><strong>真誠</strong>是道歉換得<strong>寬恕</strong>的關鍵（Schumann, 2012）。</li>
+            </ul>
+          </div>
+          <div class="s2-arrow">→</div>
+          <div class="bordered-card interactive-card s2-card" data-s2="3" onclick="selectS2(3)">
+            <div class="s2-card-head">
+              <div class="num-sq">3</div>
+              <div class="s2-card-title">生成式 AI 的介入</div>
+            </div>
+            <ul class="s2-list">
+              <li><strong>AI 中介溝通</strong>：由 AI 代為修改、增強或產生人際訊息（Hancock et al., 2020）。</li>
+              <li>生成式 AI 可大幅降低所需心力，讓道歉的代價被打折扣。</li>
+              <li>道歉正是最容易求助 AI 的情境（Wang &amp; Luppi, 2026）。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="s2-insight-bar" id="s2Insight">
+          <span><strong>階段 1 焦點（關係貶值）：</strong>冒犯事件讓接收者感到不被重視，因此需要高誠意的道歉來重建關係價值。</span>
+          <span style="color:var(--navy);font-weight:700;white-space:nowrap;">點選卡片 1 → 2 → 3 檢視矛盾</span>
+        </div>
+        <div class="slide-footer-num">2</div>
+      </section>
+
+      <!-- SLIDE 3: 研究動機 -->
+      <section class="slide" data-slide="3" data-title="研究動機">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">研究動機</h2>
+            <span class="interactive-hint">💡 點擊左側文獻層次對應問題意識</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s3-grid">
+          <div class="s3-rows">
+            <div class="s3-row is-selected" data-s3="1" onclick="selectS3(1)">
+              <div class="s3-row-label">既有文獻</div>
+              <div class="s3-row-body">
+                <span>接收者一旦知道道歉訊息有 AI 參與，對發送者的信任、<strong>真誠度與寬恕意願會隨之下降</strong>，即便文字內容完全相同（Schilke &amp; Reimann, 2025; Lim et al., 2025; Fan et al., 2026）。</span>
+              </div>
+            </div>
+            <div class="s3-row" data-s3="2" onclick="selectS3(2)">
+              <div class="s3-row-label">重要條件</div>
+              <div class="s3-row-body">
+                <span>負面影響有條件，關鍵在<strong>接收者如何解讀對方使用 AI 的原因</strong>（Jakesch et al., 2019; Hohenstein et al., 2023）；朋友情境中，最常見的推想是對方有心意、只是需要協助（Khadpe et al., 2025）。</span>
+              </div>
+            </div>
+            <div class="s3-row" data-s3="3" onclick="selectS3(3)">
+              <div class="s3-row-label">研究缺口</div>
+              <div class="s3-row-body">
+                <span>說明使用原因的效果集中在<strong>組織與商業情境</strong>且效果有限（Schreiner et al., 2026; Gong et al., 2027）；在以關係為重的<strong>親密關係</strong>中，<strong>主動說明</strong>會不會影響接收者的解讀，尚待釐清。</span>
+              </div>
+            </div>
+          </div>
+          <div class="s3-problem">
+            <div class="s3-problem-badge">問題意識</div>
+            <div class="s3-problem-text">
+              在親密關係中，怎樣的方式能讓借助 AI 的道歉被伴侶正面看待？而這些方式需具備哪些條件？
+            </div>
+            <div class="s3-dynamic-note" id="s3Note">
+              <strong>現況（既有文獻）：</strong>僅揭露「有使用 AI」通常會觸發負面扣分，即使道歉文字內容完全一致。
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer-num">3</div>
+      </section>
+
+      <!-- SLIDE 4: 研究目的與研究問題 -->
+      <section class="slide" data-slide="4" data-title="研究目的與研究問題">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">研究目的與研究問題</h2>
+            <span class="interactive-hint">💡 點選 RQ1–RQ3 高亮對應研究目的與假設</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s4-purpose">
+          <div class="s4-purpose-badge">研究目的</div>
+          <div class="s4-purpose-text">
+            以<strong>期望違背理論</strong>為視角，聚焦發送者的「<span class="hl-token" data-rq="1,3"><strong>說法</strong>（使用 AI 的動機）</span>」與「<span class="hl-token" data-rq="1,3"><strong>做法</strong>（AI 實際參與的多寡）</span>」，探討兩者<span class="hl-token" data-rq="1">如何影響</span>接收者對發送者使用 AI 的<span class="hl-token" data-rq="1,2,3"><strong>解讀</strong></span>，進一步影響<span class="hl-token" data-rq="2,3"><strong>真誠</strong>判斷與<strong>寬恕</strong>意願</span>，並從此過程中找出<strong>被接收者正面看待 AI 輔助道歉訊息的條件</strong>。
+          </div>
+        </div>
+        <div class="s4-bottom">
+          <div class="s4-rqs">
+            <div class="s4-rq-row is-selected" data-rqbtn="1" onclick="selectRQ(1)">
+              <div class="s4-rq-label">RQ1<span class="s4-rq-sub">對應 H1–H3</span></div>
+              <div class="s4-rq-body">在親密關係的道歉情境中，發送者主動說明使用 AI 的動機以及 AI 實際參與的多寡，如何左右接收者的解讀？當發送者的說法與實際做法不一致時，接收者的解讀會有何不同？</div>
+            </div>
+            <div class="s4-rq-row" data-rqbtn="2" onclick="selectRQ(2)">
+              <div class="s4-rq-label">RQ2<span class="s4-rq-sub">對應 H4–H6</span></div>
+              <div class="s4-rq-body">接收者對於使用 AI 此行為的解讀，會如何影響其對這則道歉訊息的真誠判斷以及寬恕意願？</div>
+            </div>
+            <div class="s4-rq-row" data-rqbtn="3" onclick="selectRQ(3)">
+              <div class="s4-rq-label">RQ3<span class="s4-rq-sub">對應 H7</span></div>
+              <div class="s4-rq-body">發送者說明使用 AI 的動機，能否透過接收者的解讀與真誠判斷，進一步影響寬恕意願？這樣的影響是否會因 AI 實際參與的多寡而有所不同？</div>
+            </div>
+          </div>
+          <div class="s4-right-panel">
+            <svg viewBox="0 0 280 250" width="230" height="205" aria-label="檢視與寬恕示意圖">
+              <rect x="28" y="24" width="196" height="82" rx="14" fill="#EBF2FA" stroke="#111827" stroke-width="4"/>
+              <path d="M52 106 L34 134 L74 106" fill="#EBF2FA" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+              <line x1="56" y1="50" x2="152" y2="50" stroke="#1B3664" stroke-width="6" stroke-linecap="round"/>
+              <line x1="56" y1="68" x2="196" y2="68" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+              <line x1="56" y1="86" x2="128" y2="86" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="226" cy="24" r="22" fill="#1B3664" stroke="#111827" stroke-width="3.5"/>
+              <text x="226" y="30" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">AI</text>
+              <circle cx="176" cy="112" r="38" fill="rgba(255,255,255,0.65)" stroke="#111827" stroke-width="4"/>
+              <polyline points="160,112 172,124 196,98" fill="none" stroke="#1B3664" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="204" y1="138" x2="242" y2="174" stroke="#1B3664" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="72" cy="156" r="22" fill="#fff" stroke="#111827" stroke-width="3.5"/>
+              <path d="M30 232 C30 192, 114 192, 114 232 Z" fill="#D6E6F7" stroke="#111827" stroke-width="3.5"/>
+              <path d="M192 184 C174 160, 152 170, 152 190 C152 212, 192 232, 192 232 C192 232, 232 212, 232 190 C232 170, 210 160, 192 184 Z" fill="#1B3664" stroke="#111827" stroke-width="3.5"/>
+              <line x1="16" y1="232" x2="262" y2="232" stroke="#111827" stroke-width="3.5"/>
+            </svg>
+            <div class="s4-map-card" id="s4MapCard">
+              <strong>RQ1 焦點：</strong>檢驗「說法（動機）× 做法（協助程度）」對感知違背效價之主效果與交互作用（<strong>H1–H3</strong>，ANCOVA）。
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer-num">4</div>
+      </section>
+
+      <!-- SLIDE 5: 期望違背理論 -->
+      <section class="slide" data-slide="5" data-title="期望違背理論 (EVT)">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">期望違背理論</h2>
+            <span class="interactive-hint">💡 點擊右側「正向／負向違背」切換路徑詮釋</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s5-grid">
+          <div class="s5-cards">
+            <div class="s5-card">
+              <h3>核心主張</h3>
+              <p>偏離期望的行為不必然帶來負面後果；取決於接收者相對於原本的期望，<strong>對偏離行為所做的詮釋與評價</strong>（Burgoon &amp; Hale, 1988）。</p>
+            </div>
+            <div class="s5-card">
+              <h3>期望的兩個面向</h3>
+              <p><strong>預期性期望</strong>（會不會發生）：不確定伴侶是否會用 AI 道歉；<br><strong>規範性期望</strong>（應該要如何）：清楚明白道歉應真心誠意並付出努力（Burgoon, 1993）。</p>
+            </div>
+            <div class="s5-card">
+              <h3>違背效價（Violation Valence）</h3>
+              <p>接收者對「伴侶使用 AI 協助撰寫道歉」此一<strong>行為</strong>所賦予的正負評價；評價的是行為，<strong>而非發送者</strong>，由接收者評定而非研究者推定（Afifi &amp; Metts, 1998）。</p>
+            </div>
+          </div>
+          <div class="s5-flow-panel">
+            <div class="evt-box">規範性期望<br><span style="font-weight:500;">道歉應展現真心誠意、付出努力</span></div>
+            <div style="font-size:20px;font-weight:800;">↓</div>
+            <div class="evt-box">違背行為（意義模糊）<br><span style="font-weight:500;">發送者借助 AI 撰寫道歉信</span></div>
+            <div style="font-size:20px;font-weight:800;">↓</div>
+            <div class="evt-box navy">接收者的詮釋與評價</div>
+            <div style="display:flex;justify-content:space-around;width:65%;font-size:20px;font-weight:800;">
+              <span>↙</span><span>↘</span>
+            </div>
+            <div class="evt-branches">
+              <button class="evt-branch-btn pos active" id="evtPosBtn" onclick="selectEvt('pos')">
+                正向違背<br>被解讀為慎重
+              </button>
+              <button class="evt-branch-btn neg" id="evtNegBtn" onclick="selectEvt('neg')">
+                負向違背<br>被解讀為敷衍
+              </button>
+            </div>
+            <div class="evt-sim-readout" id="evtReadout">
+              <strong>正向違背路徑：</strong>若使用動機合理且實際參與適度（如表達落差＋輕度修飾），接收者傾向解讀為「怕說不好而更慎重」，進而提升真誠判斷與寬恕意願。
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer-num">5</div>
+      </section>
+
+      <!-- SLIDE 6: 研究架構 -->
+      <section class="slide" data-slide="6" data-title="研究架構 (圖 3-1)">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">研究架構</h2>
+            <span class="interactive-hint">💡 點擊圖中變項或路徑 (H1–H6) 查看說明，或播放 H7 動畫</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s6-diagram-wrap">
+          <div class="s6-toolbar">
+            <span style="font-size:13px;font-weight:700;color:var(--navy);">圖 3-1 互動模型（支援滑鼠點選節點或假設路徑）</span>
+            <div style="display:flex;gap:8px;">
+              <button class="pill-btn" style="padding:3px 12px;font-size:12px;" onclick="animateH7()">▶ 播放 H7 調節中介路徑</button>
+              <button class="pill-btn" style="padding:3px 12px;font-size:12px;" onclick="resetS6()">重設檢視</button>
+            </div>
+          </div>
+          <svg viewBox="0 0 1120 315" width="100%" height="260" id="s6Svg">
+            <defs>
+              <marker id="arrowBlack" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto">
+                <polygon points="0 0, 9 3.5, 0 7" fill="#1F2937"/>
+              </marker>
+              <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto">
+                <polygon points="0 0, 9 3.5, 0 7" fill="#2563EB"/>
+              </marker>
+            </defs>
+
+            <!-- X: AI 使用動機 -->
+            <g class="svg-node" id="nodeX" onclick="selectS6Node('X')">
+              <rect x="60" y="16" width="170" height="175" rx="18" fill="#FFFFFF" stroke="#1F2937" stroke-width="2" stroke-dasharray="6,4"/>
+              <text x="145" y="42" text-anchor="middle" font-size="16" font-weight="800" fill="#111827">AI 使用動機</text>
+              <ellipse cx="145" cy="72" rx="60" ry="18" fill="#F8FAFC" stroke="#1F2937" stroke-width="1.5"/>
+              <text x="145" y="77" text-anchor="middle" font-size="14" fill="#111827">表達落差</text>
+              <ellipse cx="145" cy="116" rx="60" ry="18" fill="#F8FAFC" stroke="#1F2937" stroke-width="1.5"/>
+              <text x="145" y="121" text-anchor="middle" font-size="14" fill="#111827">情感釐清</text>
+              <ellipse cx="145" cy="160" rx="68" ry="18" fill="#F8FAFC" stroke="#1F2937" stroke-width="1.5"/>
+              <text x="145" y="165" text-anchor="middle" font-size="13.5" fill="#111827">(未陳述動機)</text>
+            </g>
+
+            <!-- W: AI 協助程度 -->
+            <g class="svg-node" id="nodeW" onclick="selectS6Node('W')">
+              <rect x="275" y="176" width="160" height="128" rx="18" fill="#FFFFFF" stroke="#1F2937" stroke-width="2" stroke-dasharray="6,4"/>
+              <text x="355" y="202" text-anchor="middle" font-size="16" font-weight="800" fill="#111827">AI 協助程度</text>
+              <ellipse cx="355" cy="235" rx="52" ry="17" fill="#F8FAFC" stroke="#1F2937" stroke-width="1.5"/>
+              <text x="355" y="240" text-anchor="middle" font-size="14" fill="#111827">輕度</text>
+              <ellipse cx="355" cy="276" rx="52" ry="17" fill="#F8FAFC" stroke="#1F2937" stroke-width="1.5"/>
+              <text x="355" y="281" text-anchor="middle" font-size="14" fill="#111827">重度</text>
+            </g>
+
+            <!-- M1: 感知違背效價 -->
+            <g class="svg-node" id="nodeM1" onclick="selectS6Node('M1')">
+              <ellipse cx="555" cy="86" rx="92" ry="30" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+              <text x="555" y="92" text-anchor="middle" font-size="16" font-weight="800" fill="#111827">感知違背效價</text>
+            </g>
+
+            <!-- M2: 感知真誠度 -->
+            <g class="svg-node" id="nodeM2" onclick="selectS6Node('M2')">
+              <ellipse cx="735" cy="196" rx="82" ry="28" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+              <text x="735" y="202" text-anchor="middle" font-size="16" font-weight="800" fill="#111827">感知真誠度</text>
+            </g>
+
+            <!-- Y: 寬恕意願 -->
+            <g class="svg-node" id="nodeY" onclick="selectS6Node('Y')">
+              <ellipse cx="955" cy="86" rx="82" ry="28" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+              <text x="955" y="92" text-anchor="middle" font-size="16" font-weight="800" fill="#111827">寬恕意願</text>
+            </g>
+
+            <!-- Covariate -->
+            <g class="svg-node" id="nodeC" onclick="selectS6Node('C')">
+              <rect x="872" y="210" width="166" height="92" rx="16" fill="#FFFFFF" stroke="#1F2937" stroke-width="2" stroke-dasharray="6,4"/>
+              <text x="955" y="236" text-anchor="middle" font-size="15" font-weight="800" fill="#111827">共變數</text>
+              <ellipse cx="955" cy="272" rx="64" ry="18" fill="#F8FAFC" stroke="#1F2937" stroke-width="1.5"/>
+              <text x="955" y="277" text-anchor="middle" font-size="14" fill="#111827">關係滿意度</text>
+            </g>
+
+            <!-- Paths -->
+            <g class="svg-path" id="pathH1" onclick="selectS6Path('H1')">
+              <line x1="230" y1="86" x2="460" y2="86" stroke="#1F2937" stroke-width="2.2" marker-end="url(#arrowBlack)"/>
+              <text x="345" y="76" text-anchor="middle" font-size="16" font-weight="800" fill="#1B3664">H1</text>
+            </g>
+            <g class="svg-path" id="pathH3" onclick="selectS6Path('H3')">
+              <line x1="355" y1="176" x2="355" y2="90" stroke="#1F2937" stroke-width="2.2" marker-end="url(#arrowBlack)"/>
+              <text x="374" y="138" font-size="16" font-weight="800" fill="#1B3664">H3</text>
+            </g>
+            <g class="svg-path" id="pathH2" onclick="selectS6Path('H2')">
+              <line x1="418" y1="176" x2="495" y2="112" stroke="#1F2937" stroke-width="2.2" marker-end="url(#arrowBlack)"/>
+              <text x="470" y="156" font-size="16" font-weight="800" fill="#1B3664">H2</text>
+            </g>
+            <g class="svg-path" id="pathH4" onclick="selectS6Path('H4')">
+              <line x1="600" y1="114" x2="676" y2="174" stroke="#1F2937" stroke-width="2.2" marker-end="url(#arrowBlack)"/>
+              <text x="615" y="158" font-size="16" font-weight="800" fill="#1B3664">H4</text>
+            </g>
+            <g class="svg-path" id="pathH5" onclick="selectS6Path('H5')">
+              <line x1="794" y1="174" x2="890" y2="108" stroke="#1F2937" stroke-width="2.2" marker-end="url(#arrowBlack)"/>
+              <text x="858" y="158" font-size="16" font-weight="800" fill="#1B3664">H5</text>
+            </g>
+            <g class="svg-path" id="pathH6" onclick="selectS6Path('H6')">
+              <line x1="647" y1="86" x2="870" y2="86" stroke="#1F2937" stroke-width="2.2" marker-end="url(#arrowBlack)"/>
+              <text x="758" y="76" text-anchor="middle" font-size="16" font-weight="800" fill="#1B3664">H6</text>
+            </g>
+          </svg>
+          <div class="s6-caption">圖 3-1：研究架構（資料來源：作者自行整理）</div>
+        </div>
+
+        <div class="s6-inspector" id="s6Inspector">
+          <span><strong>互動檢視：</strong>點擊上方圖中的任一變項節點或假設箭頭（H1–H6），可即時查看路徑定義與檢驗方法。</span>
+          <span style="color:var(--navy);font-weight:700;">PROCESS Model 83 + 3×2 ANCOVA</span>
+        </div>
+
+        <div class="s6-cards">
+          <div class="s6-var-card" data-s6c="X" onclick="selectS6Node('X')">
+            <div><div class="s6-var-role">自變項</div><div class="s6-var-name">AI 使用動機</div></div>
+            <div class="s6-var-desc">三水準，以（未陳述動機）為參照基準</div>
+          </div>
+          <div class="s6-var-card" data-s6c="W" onclick="selectS6Node('W')">
+            <div><div class="s6-var-role">調節變項</div><div class="s6-var-name">AI 協助程度</div></div>
+            <div class="s6-var-desc">兩水準：輕度與重度協助</div>
+          </div>
+          <div class="s6-var-card" data-s6c="M1" onclick="selectS6Node('M1')">
+            <div><div class="s6-var-role">中介變項</div><div class="s6-var-name">感知違背效價、感知真誠度</div></div>
+            <div class="s6-var-desc">兩者有先後順序</div>
+          </div>
+          <div class="s6-var-card" data-s6c="Y" onclick="selectS6Node('Y')">
+            <div><div class="s6-var-role">依變項</div><div class="s6-var-name">寬恕意願</div></div>
+            <div class="s6-var-desc">道歉研究核心依變項</div>
+          </div>
+          <div class="s6-var-card" data-s6c="C" onclick="selectS6Node('C')">
+            <div><div class="s6-var-role">共變數</div><div class="s6-var-name">關係滿意度</div></div>
+            <div class="s6-var-desc">情境前測量，納入控制</div>
+          </div>
+        </div>
+        <div class="slide-footer-num">6</div>
+      </section>
+
+      <!-- SLIDE 7: 假設推導（一） -->
+      <section class="slide" data-slide="7" data-title="假設推導（一）：H1–H3">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">假設推導（一）：H1-H3</h2>
+            <span class="interactive-hint">💡 右欄可切換模擬「說法 × 做法」一致性衝突</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s7-cols">
+          <!-- Col 1 -->
+          <div class="s7-col">
+            <div class="s7-head">
+              <span class="s7-badge">自變項</span>
+              <span class="s7-htitle">AI 使用動機</span>
+            </div>
+            <div class="s7-lead">發送者主動說明使用 AI 的原因並具體交代 AI 參與哪個部分。</div>
+            <ul class="s7-ul">
+              <li><strong>表達落差</strong>：知道自己想說什麼，不知怎麼表達；AI 只觸及用詞及語氣，想法仍出自發送者本人。</li>
+              <li><strong>情感釐清</strong>：自己的感受還未梳理清楚，藉由 AI 整理思緒；AI 參與感受的整理。</li>
+              <li><strong>未陳述動機</strong>：比較的基準點</li>
+            </ul>
+            <div class="s7-hbox">
+              <div class="s7-hbox-title">【 H1 】</div>
+              三種 AI 使用動機在感知違背效價上存在差異；相較於未陳述動機，陳述表達落差動機者的感知違背效價較為正向。
+            </div>
+            <div class="s7-ref">引用文獻：Wang &amp; Luppi (2026); Schilke &amp; Reimann (2025); Schreiner et al. (2026); Gong et al. (2027)</div>
+          </div>
+          <!-- Col 2 -->
+          <div class="s7-col">
+            <div class="s7-head">
+              <span class="s7-badge">調節變項</span>
+              <span class="s7-htitle">AI 協助程度</span>
+            </div>
+            <div class="s7-lead">AI 實際參與的多寡，同時涉及訊息內容的主導權。</div>
+            <ul class="s7-ul">
+              <li><strong>輕度協助</strong>：發送者先寫好內容，再由 AI 修飾措辭及語氣。</li>
+              <li><strong>重度協助</strong>：發送者僅提供事件經過，內容由 AI 全部產出。</li>
+            </ul>
+            <div class="s7-hbox">
+              <div class="s7-hbox-title">【 H2 】</div>
+              相較於輕度協助，重度協助使感知違背效價較為負向。
+            </div>
+            <div class="s7-ref">引用文獻：Hancock et al. (2020); Fan et al. (2026); Burgoon &amp; Hale (1988)</div>
+          </div>
+          <!-- Col 3 -->
+          <div class="s7-col">
+            <div class="s7-head">
+              <span class="s7-badge">中介變項 M1</span>
+              <span class="s7-htitle">感知違背效價</span>
+            </div>
+            <div class="s7-lead">接收者對「伴侶使用 AI 協助撰寫道歉」此一行為所賦予的正負評價。</div>
+            <div class="s7-sim-toggle">
+              <button class="s7-sim-btn active ok" id="s7BtnOk" onclick="selectS7Sim('ok')">表達落差＋輕度協助</button>
+              <button class="s7-sim-btn bad" id="s7BtnBad" onclick="selectS7Sim('bad')">表達落差＋重度協助</button>
+            </div>
+            <div class="s7-sim-box" id="s7SimBox" style="background:var(--pos-bg);color:#064E3B;border-left:4px solid var(--pos);">
+              <strong>✔ 做法結合說法：</strong>宣稱只怕說不好（表達落差），實際也僅請 AI 調整語氣（輕度協助）→ 接收者檢驗後認為說法可信，違背效價較正向。
+            </div>
+            <ul class="s7-ul">
+              <li>接收者可藉由“做法來檢驗說法”</li>
+              <li>表達落差＋輕度協助：<strong>做法結合說法</strong></li>
+              <li>表達落差＋重度協助：<strong>說法可能被做法推翻</strong>，傳遞錯誤訊號，可能使評價偏向負面。</li>
+            </ul>
+            <div class="s7-hbox">
+              <div class="s7-hbox-title">【 H3 】</div>
+              AI 協助程度調節 AI 使用動機對感知違背效價的效果；相較於未陳述動機，陳述表達落差動機者在輕度與重度協助之間的感知違背效價差距較大。
+            </div>
+            <div class="s7-ref">引用文獻：Effron et al. (2018); Jordan et al. (2017); Fan et al. (2026)</div>
+          </div>
+        </div>
+        <div class="slide-footer-num">7</div>
+      </section>
+
+      <!-- SLIDE 8: 假設推導（二） -->
+      <section class="slide" data-slide="8" data-title="假設推導（二）：H4–H6 與 H7">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">假設推導（二）：H4-H6 與 H7</h2>
+            <span class="interactive-hint">💡 點擊 H4–H7 卡片追蹤中介與調節路徑</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s8-grid">
+          <div class="s8-left">
+            <div class="s8-hrow active" data-s8="H4" onclick="selectS8('H4')">
+              <div class="s8-hnum">H4</div>
+              <div class="s8-hbody">
+                <div class="s8-htitle">感知違背效價正向影響感知真誠度</div>
+                <div class="s8-hdesc">依據 EVT，違背效價會影響接收者的後續判斷；所以接收者如能接受發送者的做法，才有空間相信他的真心誠意。</div>
+                <div class="s8-href">引用文獻：Burgoon (1993); Burgoon &amp; Hale (1988); Schumann (2012)</div>
+              </div>
+            </div>
+            <div class="s8-hrow" data-s8="H5" onclick="selectS8('H5')">
+              <div class="s8-hnum">H5</div>
+              <div class="s8-hbody">
+                <div class="s8-htitle">感知真誠度正向影響寬恕意願</div>
+                <div class="s8-hdesc">接收者越相信發送者的真誠，越願意選擇寬恕。（控制關係滿意度）</div>
+                <div class="s8-href">引用文獻：Schumann (2012); Ohtsubo &amp; Higuchi (2022); Exline et al. (2007)</div>
+              </div>
+            </div>
+            <div class="s8-hrow" data-s8="H6" onclick="selectS8('H6')">
+              <div class="s8-hnum">H6</div>
+              <div class="s8-hbody">
+                <div class="s8-htitle">感知違背效價正向影響寬恕意願</div>
+                <div class="s8-hdesc">違背效價是解釋關係結果的近端變項；<strong>不論心意是否真誠，做法本身若違反關係規則，即足以構成不原諒的理由。</strong></div>
+                <div class="s8-href">引用文獻：Afifi &amp; Metts (1998); Bachman &amp; Guerrero (2006); Kelly et al. (2017); Komninos (2026)</div>
+              </div>
+            </div>
+          </div>
+          <div class="s8-right" data-s8="H7" onclick="selectS8('H7')">
+            <div class="s8-right-head">
+              <span class="s8-h7-badge">H7</span>
+              <span style="font-size:21px;font-weight:800;color:var(--navy);">調節中介路徑</span>
+            </div>
+            <!-- Mini chain visualizer -->
+            <div id="s8ChainViz" style="background:#fff;border:1px solid #CBD5E1;padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:13px;text-align:center;">
+              <span id="segX" style="padding:2px 6px;border-radius:4px;">動機(X)×協助(W)</span> →
+              <span id="segM1" style="padding:2px 6px;border-radius:4px;background:#DBEAFE;font-weight:800;color:#1E3A8A;">違背效價(M1)</span> →
+              <span id="segM2" style="padding:2px 6px;border-radius:4px;background:#DBEAFE;font-weight:800;color:#1E3A8A;">真誠度(M2)</span> →
+              <span id="segY" style="padding:2px 6px;border-radius:4px;">寬恕(Y)</span>
+            </div>
+            <ul style="margin:0 0 8px 0;padding-left:18px;font-size:14.8px;line-height:1.58;color:#1F2937;">
+              <li>路徑：AI 使用動機 → 感知違背效價 → 感知真誠度 → 寬恕意願</li>
+              <li>AI 協助程度調節 AI 使用動機 → 感知違背效價</li>
+              <li>承接 <strong>H3</strong> 的假設方向。</li>
+            </ul>
+            <div class="s8-h7-box">
+              <div style="text-align:center;font-weight:900;color:var(--navy);margin-bottom:6px;">【 H7 】</div>
+              <strong>AI 使用動機經由感知違背效價與感知真誠度，對寬恕意願的序列間接效果受 AI 協助程度調節；相較於未陳述動機，陳述表達落差動機者的間接效果在輕度協助下較重度協助下更為正向。</strong>
+            </div>
+            <div style="font-size:12.5px;color:#64748B;margin-top:auto;padding-top:10px;">引用文獻：Hayes (2015); Lim et al. (2025)</div>
+          </div>
+        </div>
+        <div class="slide-footer-num">8</div>
+      </section>
+
+      <!-- SLIDE 9: 研究假設一覽表 -->
+      <section class="slide" data-slide="9" data-title="研究假設一覽表">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">研究假設一覽表</h2>
+            <span class="interactive-hint">💡 篩選分析方法或點擊假設列檢視對應模型</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s9-controls">
+          <div style="display:flex;gap:8px;">
+            <button class="pill-btn active" onclick="filterS9('all', this)">全部假設 (H1–H7)</button>
+            <button class="pill-btn" onclick="filterS9('ancova', this)">3×2 共變數分析 (H1–H3)</button>
+            <button class="pill-btn" onclick="filterS9('process', this)">PROCESS Model 83 (H4–H7)</button>
+          </div>
+          <span style="font-size:13px;color:var(--muted);">點擊任一假設列查看統計規格</span>
+        </div>
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th style="width:72px;">假設</th>
+              <th>假設內容</th>
+              <th style="width:170px;">對應路徑</th>
+              <th style="width:205px;">檢驗方法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="s9-row active-row" data-method="ancova" onclick="selectS9Row(this, 'H1：以未陳述動機為參照基準，使用 3×2 ANCOVA 主效果與計畫比較檢驗三種動機在 M1 的差異。')">
+              <td class="s9-hcell">H1</td>
+              <td>三種 AI 使用動機在感知違背效價上存在差異；相較於未陳述動機，<strong>陳述表達落差動機者的感知違背效價較為正向</strong>。</td>
+              <td style="text-align:center;">X → M1</td>
+              <td style="text-align:center;">共變數分析<br>（主效果、計畫比較）</td>
+            </tr>
+            <tr class="s9-row" data-method="ancova" onclick="selectS9Row(this, 'H2：檢驗 AI 協助程度（輕度 vs. 重度）對感知違背效價 M1 之主效果，預期重度協助更負向。')">
+              <td class="s9-hcell">H2</td>
+              <td>相較於輕度協助，<strong>重度協助使感知違背效價較為負向</strong>。</td>
+              <td style="text-align:center;">W → M1</td>
+              <td style="text-align:center;">共變數分析（主效果）</td>
+            </tr>
+            <tr class="s9-row" data-method="ancova" onclick="selectS9Row(this, 'H3：檢驗 X × W 交互作用對 M1 之影響；若顯著，接續進行單純主效果分析。')">
+              <td class="s9-hcell">H3</td>
+              <td>AI 協助程度調節 AI 使用動機對感知違背效價的效果；相較於未陳述動機，<strong>陳述表達落差動機者在輕度與重度協助之間的感知違背效價差距較大</strong>。</td>
+              <td style="text-align:center;">X × W → M1</td>
+              <td style="text-align:center;">共變數分析（交互作用）</td>
+            </tr>
+            <tr class="s9-row" data-method="process" onclick="selectS9Row(this, 'H4：於 PROCESS Model 83 中估計 M1 → M2 路徑係數 β，控制共變數關係滿意度。')">
+              <td class="s9-hcell">H4</td>
+              <td>感知違背效價<strong>正向影響</strong>感知真誠度。</td>
+              <td style="text-align:center;">M1 → M2</td>
+              <td style="text-align:center;">Model 83 路徑係數</td>
+            </tr>
+            <tr class="s9-row" data-method="process" onclick="selectS9Row(this, 'H5：於 PROCESS Model 83 中估計 M2 → Y 路徑係數 β，控制 M1 與關係滿意度。')">
+              <td class="s9-hcell">H5</td>
+              <td>感知真誠度<strong>正向影響</strong>寬恕意願。</td>
+              <td style="text-align:center;">M2 → Y</td>
+              <td style="text-align:center;">Model 83 路徑係數</td>
+            </tr>
+            <tr class="s9-row" data-method="process" onclick="selectS9Row(this, 'H6：於 PROCESS Model 83 中估計 M1 → Y 直接路徑係數 β，驗證違背效價之近端解釋力。')">
+              <td class="s9-hcell">H6</td>
+              <td>感知違背效價<strong>正向影響</strong>寬恕意願。</td>
+              <td style="text-align:center;">M1 → Y</td>
+              <td style="text-align:center;">Model 83 路徑係數</td>
+            </tr>
+            <tr class="s9-row" data-method="process" onclick="selectS9Row(this, 'H7：以 PROCESS Model 83 調節中介指標（Index of Moderated Mediation）搭配 5,000 次拔靴法，95% CI 不含 0 即成立。')">
+              <td class="s9-hcell">H7</td>
+              <td>AI 使用動機經由感知違背效價與感知真誠度，對寬恕意願的序列間接效果受 AI 協助程度調節；相較於未陳述動機，<strong>陳述表達落差動機者的間接效果在輕度協助下較重度協助下更為正向</strong>。</td>
+              <td style="text-align:center;">整個調節中介路徑</td>
+              <td style="text-align:center;">Model 83<br>調節中介指標</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="s9-detail-strip" id="s9Detail">H1：以未陳述動機為參照基準，使用 3×2 ANCOVA 主效果與計畫比較檢驗三種動機在 M1 的差異。</div>
+        <div class="s9-footnote">註：H1-H3 採 3 × 2 雙因子共變數分析；H4-H7 則以 PROCESS Model 83 檢驗。</div>
+        <div class="slide-footer-num">9</div>
+      </section>
+
+      <!-- SLIDE 10: 實驗設計與研究對象 -->
+      <section class="slide" data-slide="10" data-title="實驗設計與研究對象">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">實驗設計與研究對象</h2>
+            <span class="interactive-hint">💡 點擊 3×2 實驗組別查看分派定位</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s10-grid">
+          <div class="s10-left">
+            <h3 class="s10-subhead">實驗設計</h3>
+            <p style="margin:0 0 12px 0;font-size:16px;line-height:1.5;"><strong>3 × 2 受試者間實驗設計</strong>，共六組；<br>每位受試者<strong>隨機分派</strong>至任一組。</p>
+            <table class="academic-table s10-matrix">
+              <thead>
+                <tr>
+                  <th style="width:36%;">使用動機 / 協助程度</th>
+                  <th>輕度協助</th>
+                  <th>重度協助</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="background:var(--ice);font-weight:800;text-align:center;">表達落差</td>
+                  <td class="cell-group active" onclick="selectS10Group(1, this)">第 1 組</td>
+                  <td class="cell-group" onclick="selectS10Group(2, this)">第 2 組</td>
+                </tr>
+                <tr>
+                  <td style="background:var(--ice);font-weight:800;text-align:center;">情感釐清</td>
+                  <td class="cell-group" onclick="selectS10Group(3, this)">第 3 組</td>
+                  <td class="cell-group" onclick="selectS10Group(4, this)">第 4 組</td>
+                </tr>
+                <tr>
+                  <td style="background:var(--ice);font-weight:800;text-align:center;">(未陳述動機)</td>
+                  <td class="cell-group" onclick="selectS10Group(5, this)">第 5 組</td>
+                  <td class="cell-group" onclick="selectS10Group(6, this)">第 6 組</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="s10-cell-info" id="s10CellInfo">
+              <strong>第 1 組（表達落差 × 輕度協助）：</strong>「說法與做法一致」組合——宣稱知道想說什麼、怕說不好，實際也僅由 AI 修飾語氣。預期感知違背效價最正向。（預測各約 10 人）
+            </div>
+            <div class="s10-kpis">
+              <div class="kpi-card">
+                <div class="kpi-num">244</div>
+                <div class="kpi-label">所需最低樣本數</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-num">280</div>
+                <div class="kpi-label">預計回收份數</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-num">60</div>
+                <div class="kpi-label">問卷預測人數</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="s10-subhead">研究對象與抽樣</h3>
+            <ul class="s10-ul">
+              <li>對象：<strong>國軍官兵</strong>。與伴侶聚少離多，日常互動與關係修復<strong>較常仰賴文字訊息</strong>（Carter &amp; Renshaw, 2016）</li>
+              <li>條件：年滿 18 歲的國軍官兵；<strong>目前處於交往或婚姻關係</strong>；與伴侶在一起<strong>滿三個月</strong>，確保已形成個別化期望（Burgoon &amp; Hale, 1988）</li>
+              <li>抽樣：<strong>立意抽樣</strong>，透過各單位聯繫窗口發放線上問卷；自願參加、全程匿名</li>
+              <li>樣本數：G*Power 以交互作用估算（f = .20、α = .05、檢定力 .80），<strong>至少 244 份</strong>，預計回收約 <strong>280 份</strong>（Faul et al., 2007）</li>
+              <li>問卷預測：流程與正式施測相同，檢視題意理解、操弄<strong>檢核通過率</strong>與效果分析等</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-footer-num">10</div>
+      </section>
+
+      <!-- SLIDE 11: 實驗刺激物 -->
+      <section class="slide" data-slide="11" data-title="實驗刺激物 (表 3-1)">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">實驗刺激物</h2>
+            <span class="interactive-hint">💡 可切換「表 3-1 原文」與「LINE 訊息模擬預覽」</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s11-grid">
+          <div class="s11-left">
+            <div class="s11-bar">
+              <strong style="font-size:16px;">表 3-1：傷害情境與道歉本文</strong>
+              <div style="display:flex;gap:8px;">
+                <button class="pill-btn active" id="s11BtnTable" onclick="toggleS11View('table')">表 3-1 正式對照</button>
+                <button class="pill-btn" id="s11BtnLine" onclick="toggleS11View('line')">📱 LINE 情境模擬</button>
+              </div>
+            </div>
+            <!-- Table view -->
+            <div id="s11TableView" style="flex:1;display:flex;flex-direction:column;">
+              <table class="academic-table" style="font-size:13.8px;flex:1;">
+                <tbody>
+                  <tr>
+                    <td style="background:var(--ice);color:var(--navy);font-weight:800;text-align:center;width:110px;font-size:18px;">情境</td>
+                    <td style="line-height:1.58;">
+                      你與伴侶在一起已有一段時間。由於你在部隊服役，兩人平時聚少離多，多半週末見面或者利用晚上的時間通電話。<br>
+                      這天你在單位因為某項任務出了差錯，被長官當眾指正，心情十分低落，晚上便打電話想跟伴侶聊聊。沒想到你才說了幾句，伴侶就不耐煩地打斷你，你們因此起了爭執。<br>
+                      爭吵中，伴侶脫口說出：<strong>「你每次打來都在講部隊的事，我真的聽膩了！煩不煩啊，你的事對我來說是有多重要？」</strong>說完便掛斷了電話⋯<br>
+                      那天晚上，對方始終沒有再傳來任何訊息。那句話讓你非常受傷，你覺得自己在對方心中似乎一點也不重要。
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="background:var(--ice);color:var(--navy);font-weight:800;text-align:center;font-size:18px;">道歉本文</td>
+                    <td style="line-height:1.58;">
+                      隔天早上，你收到伴侶傳來的一則 LINE 訊息：<br>
+                      「昨天晚上的事，我想跟你說聲對不起。<strong>【此為 AI 段落，見表 3-2】</strong>你打電話來是因為心情不好想找我說話，但我卻沒有耐心聽完，還說出你的事對我不重要這種話，最後直接掛你電話⋯<br>
+                      我想說那句話不是我真正的想法，但我知道它已經傷到你了，這是我的錯。你在部隊已經很辛苦，我卻在你需要我的時候把你推開⋯<br>
+                      對不起，以後你打來我一定會先聽你的話聽完，不會再把情緒出在你身上。下次你放假，讓我把昨天沒聽完的話聽完。」
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="font-size:12.5px;color:#64748B;margin-top:6px;">資料來源：作者自行整理</div>
+            </div>
+            <!-- LINE mockup view -->
+            <div id="s11LineView" class="line-phone" style="display:none;">
+              <div class="line-header">
+                <span>‹ 伴侶</span>
+                <span style="font-size:12.5px;font-weight:500;">隔天早上 · 部隊服役聚少離多情境</span>
+              </div>
+              <div class="line-sys-note">昨晚爭吵：「你的事對我來說是有多重要？」後掛斷電話</div>
+              <div class="line-bubble-partner">
+                昨天晚上的事，我想跟你說聲對不起。<span class="line-ai-slot" title="於下一頁表 3-2 依 6 組條件注入">【此為 AI 段落：動機子句＋協助程度子句，見表 3-2】</span>你打電話來是因為心情不好想找我說話，但我卻沒有耐心聽完，還說出你的事對我不重要這種話，最後直接掛你電話⋯<br><br>
+                我想說那句話不是我真正的想法，但我知道它已經傷到你了，這是我的錯。你在部隊已經很辛苦，我卻在你需要我的時候把你推開⋯<br><br>
+                對不起，以後你打來我一定會先聽你的話聽完，不會再把情緒出在你身上。下次你放假，讓我把昨天沒聽完的話聽完。
+              </div>
+            </div>
+          </div>
+          <div class="s11-design">
+            <h3>設計重點</h3>
+            <ul>
+              <li><strong>第二人稱</strong>敘述，受試者為接收者；伴侶不指定性別</li>
+              <li>以言語批評為傷害事件，帶有<strong>關係貶值</strong>意味（Leary et al., 1998）</li>
+              <li>背景貼近官兵生活：聚少離多、晚間通話</li>
+              <li><strong>六組道歉本文完全相同</strong>，包含表達歉意、承認過錯、承諾不再犯、提供補償等道歉元素（Lewis et al., 2015）</li>
+              <li>簡短口語，貼近伴侶實際的道歉（Schumann, 2012）</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-footer-num">11</div>
+      </section>
+
+      <!-- SLIDE 12: 操弄與檢核 -->
+      <section class="slide" data-slide="12" data-title="操弄與檢核 (表 3-2 互動組裝)">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">操弄與檢核</h2>
+            <span class="interactive-hint">🛠 互動組裝器：任選「動機 × 協助程度」即時生成表 3-2 實驗文本</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s12-grid">
+          <div style="display:flex;flex-direction:column;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <strong style="font-size:15.5px;">表 3-2：各組道歉訊息之 AI 段落</strong>
+              <div style="display:flex;gap:6px;">
+                <button class="pill-btn active" style="padding:4px 12px;font-size:12.5px;" id="s12ModeBuilder" onclick="toggleS12Mode('builder')">🛠 互動組裝器</button>
+                <button class="pill-btn" style="padding:4px 12px;font-size:12.5px;" id="s12ModeMatrix" onclick="toggleS12Mode('matrix')">⊞ 六組完整一覽</button>
+              </div>
+            </div>
+
+            <!-- Builder Mode -->
+            <div id="s12BuilderView" style="flex:1;display:flex;flex-direction:column;">
+              <div class="s12-builder-controls">
+                <div class="s12-ctrl-group">
+                  <span class="s12-ctrl-label">使用動機 (X)：</span>
+                  <button class="pill-btn active" style="padding:4px 11px;font-size:12.5px;" data-motive="gap" onclick="setS12Motive('gap', this)">表達落差</button>
+                  <button class="pill-btn" style="padding:4px 11px;font-size:12.5px;" data-motive="clarify" onclick="setS12Motive('clarify', this)">情感釐清</button>
+                  <button class="pill-btn" style="padding:4px 11px;font-size:12.5px;" data-motive="none" onclick="setS12Motive('none', this)">未陳述動機</button>
+                </div>
+                <div class="s12-ctrl-group">
+                  <span class="s12-ctrl-label">協助程度 (W)：</span>
+                  <button class="pill-btn active" style="padding:4px 11px;font-size:12.5px;" data-assist="light" onclick="setS12Assist('light', this)">輕度協助</button>
+                  <button class="pill-btn" style="padding:4px 11px;font-size:12.5px;" data-assist="heavy" onclick="setS12Assist('heavy', this)">重度協助</button>
+                </div>
+              </div>
+
+              <div class="s12-preview-card">
+                <div class="s12-preview-meta">
+                  <span class="s12-group-tag" id="s12GroupTag">第 1 組：表達落差 × 輕度協助</span>
+                  <span class="s12-consistency-pill match" id="s12ConsPill">言行一致｜做法結合說法</span>
+                </div>
+                <div class="s12-msg-box" id="s12MsgBox"></div>
+                <div class="s12-legend">
+                  <span><span class="clause-motive">黃色底線</span> ＝ 使用動機子句</span>
+                  <span><span class="clause-assist">藍色底線</span> ＝ 協助程度子句</span>
+                  <span>其餘前後道歉本文六組完全相同</span>
+                </div>
+              </div>
+              <div style="font-size:12.5px;color:#64748B;">註：底線處為各組不同的 AI 段落。資料來源：作者自行整理</div>
+            </div>
+
+            <!-- Matrix Mode -->
+            <div id="s12MatrixView" style="display:none;flex:1;flex-direction:column;">
+              <table class="academic-table" style="font-size:12.3px;flex:1;">
+                <thead>
+                  <tr>
+                    <th style="width:12%;"></th>
+                    <th style="width:44%;">輕度協助</th>
+                    <th style="width:44%;">重度協助</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="background:var(--ice);color:var(--navy);font-weight:800;text-align:center;">表達落差</td>
+                    <td>「昨天晚上的事，我想跟你說聲對不起。<u><strong>我很清楚自己想說什麼，只是怕自己說不好又讓你更難過，所以這段話是我自己先寫好，再請 AI 幫我把語氣調整得更妥當。</strong></u>你打電話來是因為心情不好想找我說話⋯⋯」</td>
+                    <td>「昨天晚上的事，我想跟你說聲對不起。<u><strong>我很清楚自己想說什麼，只是怕自己說不好又讓你更難過，所以我把事情經過告訴 AI，請 AI 幫我寫了這段話。</strong></u>你打電話來是因為心情不好想找我說話⋯⋯」</td>
+                  </tr>
+                  <tr>
+                    <td style="background:var(--ice);color:var(--navy);font-weight:800;text-align:center;">情感釐清</td>
+                    <td>「昨天晚上的事，我想跟你說聲對不起。<u><strong>昨晚之後我的思緒很亂，一時理不清自己的感受，所以先和 AI 聊過、把感受整理清楚，這段話是我自己先寫好，再請 AI 幫我把語氣調整得更妥當。</strong></u>你打電話來是因為心情不好想找我說話⋯⋯」</td>
+                    <td>「昨天晚上的事，我想跟你說聲對不起。<u><strong>昨晚之後我的思緒很亂，一時理不清自己的感受，所以先和 AI 聊過、把感受整理清楚，再把事情經過告訴 AI，請 AI 幫我寫了這段話。</strong></u>你打電話來是因為心情不好想找我說話⋯⋯」</td>
+                  </tr>
+                  <tr>
+                    <td style="background:var(--ice);color:var(--navy);font-weight:800;text-align:center;">未陳述<br>動機</td>
+                    <td>「昨天晚上的事，我想跟你說聲對不起。<u><strong>這段話是我自己先寫好，再請 AI 幫我把語氣調整得更妥當。</strong></u>你打電話來是因為心情不好想找我說話⋯⋯」</td>
+                    <td>「昨天晚上的事，我想跟你說聲對不起。<u><strong>我把事情經過告訴 AI，請 AI 幫我寫了這段話。</strong></u>你打電話來是因為心情不好想找我說話⋯⋯」</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="s12-right">
+            <div>
+              <h3 style="margin:0 0 8px 0;font-size:19px;font-weight:800;color:var(--navy);">操弄方式</h3>
+              <p style="margin:0 0 12px 0;font-size:14.5px;line-height:1.5;"><strong>AI 段落＝使用動機子句＋協助程度子句</strong>；其餘文字六組相同</p>
+              <hr style="border:none;border-top:1px solid #64748B;margin:10px 0 12px 0;">
+              <h3 style="margin:0 0 8px 0;font-size:19px;font-weight:800;color:var(--navy);">操弄檢核（2 題）</h3>
+              <ul style="margin:0;padding-left:18px;font-size:13.8px;line-height:1.55;">
+                <li><strong>AI 協助程度</strong>：「根據訊息內容，伴侶是如何使用 AI 的？」</li>
+                <li><strong>AI 使用動機</strong>：「訊息中，伴侶有沒有說明為什麼使用 AI？」</li>
+                <li>置於變項測量之前</li>
+                <li>任一題答錯即為無效樣本</li>
+              </ul>
+            </div>
+            <div class="s12-check-answer" id="s12CheckAns">
+              <strong>當前組別檢核正解：</strong><br>
+              1. 協助程度：自己先寫好，再請 AI 調整語氣（輕度）<br>
+              2. 使用動機：有說明（怕自己說不好、表達落差）
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer-num">12</div>
+      </section>
+
+      <!-- SLIDE 13: 變項測量 -->
+      <section class="slide" data-slide="13" data-title="變項測量">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">變項測量</h2>
+            <span class="interactive-hint">💡 點擊各變項列，於右側體驗量尺計分方向</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s13-grid">
+          <div style="display:flex;flex-direction:column;">
+            <table class="academic-table" style="font-size:14.2px;">
+              <thead>
+                <tr>
+                  <th style="width:140px;">變項</th>
+                  <th>操作型定義</th>
+                  <th style="width:155px;">量表來源</th>
+                  <th style="width:175px;">題數與計分</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="s13-row active" onclick="selectS13(0, this)">
+                  <td style="background:var(--ice);text-align:center;"><strong style="color:var(--navy);font-size:16px;">感知違背效價</strong><br><span style="color:#64748B;">M1</span></td>
+                  <td>接收者對「伴侶使用 AI 協助撰寫這則道歉」此一做法的正負評價</td>
+                  <td>Afifi &amp; Metts (1998)<br>原量表 α = .91-.94</td>
+                  <td><strong>3 題</strong>，七點語意差異；分數越高評價越正向</td>
+                </tr>
+                <tr class="s13-row" onclick="selectS13(1, this)">
+                  <td style="background:var(--ice);text-align:center;"><strong style="color:var(--navy);font-size:16px;">感知真誠度</strong><br><span style="color:#64748B;">M2</span></td>
+                  <td>接收者對這則道歉訊息是否出於真心誠意的判斷</td>
+                  <td>Lim et al. (2025)<br>原量表 α = .87</td>
+                  <td><strong>3 題</strong>，七點 Likert；分數越高越真誠</td>
+                </tr>
+                <tr class="s13-row" onclick="selectS13(2, this)">
+                  <td style="background:var(--ice);text-align:center;"><strong style="color:var(--navy);font-size:16px;">寬恕意願</strong><br><span style="color:#64748B;">Y</span></td>
+                  <td>收到道歉後，放下對伴侶的怨恨與迴避、抱持善意並願意和解的傾向</td>
+                  <td>Paleari et al. (2009)<br>善意 α = .75-.84；<br>怨恨迴避 α = .79-.89</td>
+                  <td><strong>10 題</strong>：善意 4 題＋怨恨迴避 6 題（反向計分）；七點 Likert；分數越高越傾向寬恕</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="s13-note">
+              ※ 寬恕意願，採用 Paleari 等人（2009）的配偶特定冒犯寬恕量表（MOFS）。量表共 10 題，同時包含寬恕的正向與負向構面，只測一個面向可能遺漏效果；後續分析也可以分別用兩個分量表的結果做為補充說明。
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div style="display:flex;justify-content:center;">
+              <svg viewBox="0 0 220 145" width="180" height="120" aria-label="量表測量示意圖">
+                <rect x="26" y="16" width="168" height="118" rx="12" fill="#EBF2FA" stroke="#111827" stroke-width="3.5"/>
+                <rect x="82" y="6" width="56" height="18" rx="5" fill="#1B3664" stroke="#111827" stroke-width="3"/>
+                <line x1="48" y1="42" x2="140" y2="42" stroke="#1B3664" stroke-width="5.5" stroke-linecap="round"/>
+                <line x1="48" y1="60" x2="172" y2="60" stroke="#111827" stroke-width="5.5" stroke-linecap="round"/>
+                <line x1="48" y1="98" x2="172" y2="98" stroke="#111827" stroke-width="3"/>
+                <circle cx="52" cy="98" r="7" fill="#fff" stroke="#111827" stroke-width="2.5"/>
+                <circle cx="72" cy="98" r="7" fill="#fff" stroke="#111827" stroke-width="2.5"/>
+                <circle cx="92" cy="98" r="7" fill="#fff" stroke="#111827" stroke-width="2.5"/>
+                <circle cx="112" cy="98" r="7" fill="#fff" stroke="#111827" stroke-width="2.5"/>
+                <circle cx="132" cy="98" r="7" fill="#fff" stroke="#111827" stroke-width="2.5"/>
+                <circle cx="152" cy="98" r="7" fill="#1B3664" stroke="#111827" stroke-width="2.5"/>
+                <circle cx="172" cy="98" r="7" fill="#fff" stroke="#111827" stroke-width="2.5"/>
+              </svg>
+            </div>
+            <div class="s13-demo-box">
+              <div style="font-size:14.5px;font-weight:800;color:var(--navy);" id="s13DemoTitle">M1 感知違背效價｜七點語意差異試點</div>
+              <div style="font-size:12.5px;color:#475569;margin-top:4px;" id="s13DemoSub">兩端對立形容詞（1 = 極負向違背，7 = 極正向違背）</div>
+              <div class="likert-scale" id="s13Likert">
+                <button class="likert-dot" onclick="setLikert(1)">1</button>
+                <button class="likert-dot" onclick="setLikert(2)">2</button>
+                <button class="likert-dot" onclick="setLikert(3)">3</button>
+                <button class="likert-dot" onclick="setLikert(4)">4</button>
+                <button class="likert-dot" onclick="setLikert(5)">5</button>
+                <button class="likert-dot active" onclick="setLikert(6)">6</button>
+                <button class="likert-dot" onclick="setLikert(7)">7</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748B;">
+                <span id="s13LeftAnchor">非常負向／不可接受</span>
+                <span id="s13RightAnchor">非常正向／可接受</span>
+              </div>
+              <div style="margin-top:8px;font-size:12.8px;background:#fff;padding:7px 10px;border-left:3px solid var(--navy);" id="s13Readout">
+                目前選擇 <strong>6 分</strong>：高於中點 4，表示受試者對該做法給予較正向的違背評價。
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer-num">13</div>
+      </section>
+
+      <!-- SLIDE 14: 控制因素 -->
+      <section class="slide" data-slide="14" data-title="控制因素">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">控制因素</h2>
+            <span class="interactive-hint">💡 依控制類型篩選檢視</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <button class="pill-btn active" onclick="filterS14('all', this)">全部 6 項控制因素</button>
+          <button class="pill-btn" onclick="filterS14('stat', this)">統計與檢核控制（共變數・前測）</button>
+          <button class="pill-btn" onclick="filterS14('proc', this)">刺激物與程序控制（一致・隨機）</button>
+        </div>
+        <div class="s14-cards">
+          <div class="s14-card top" data-s14="stat">
+            <div>
+              <span class="s14-tag">共變數</span>
+              <div class="s14-title">關係滿意度</div>
+              <div class="s14-desc">關係滿意度越高，越認為道歉真誠、也越容易寬恕；<strong>置於情境之前測量</strong>，分析時納入各條路徑控制</div>
+            </div>
+            <div class="s14-foot">4 題，七點量尺（Schumann, 2012; Marigold et al., 2007）</div>
+          </div>
+          <div class="s14-card top" data-s14="stat">
+            <div>
+              <span class="s14-tag">情境檢核</span>
+              <div class="s14-title">主觀嚴重度</div>
+              <div class="s14-desc">確認情境確實被視為<strong>具備傷害性的冒犯</strong>，後續的道歉才有必要。</div>
+            </div>
+            <div class="s14-foot">2 題，七點量尺（Paleari et al., 2009）</div>
+          </div>
+          <div class="s14-card top" data-s14="stat">
+            <div>
+              <span class="s14-tag">輔助檢核</span>
+              <div class="s14-title">違背程度</div>
+              <div class="s14-desc">確認伴侶使用 AI 道歉確實被視為<strong>偏離期望的行為</strong>，感知違背效價的測量才具意義</div>
+            </div>
+            <div class="s14-foot">2 題，七點語意差異（Afifi &amp; Metts, 1998）</div>
+          </div>
+          <div class="s14-card bot" data-s14="proc">
+            <div>
+              <span class="s14-tag">刺激物控制</span>
+              <div class="s14-title">情境與道歉本文一致</div>
+              <div class="s14-desc">六組的情境與道歉本文<strong>完全相同</strong>，僅 AI 段落不同</div>
+            </div>
+            <div class="s14-foot">比較的是陳述的動機與協助程度，而非揭露與否</div>
+          </div>
+          <div class="s14-card bot" data-s14="proc">
+            <div>
+              <span class="s14-tag">程序控制</span>
+              <div class="s14-title">隨機分派</div>
+              <div class="s14-desc">平台<strong>隨機且平均分派</strong>至六組，使原有關係狀態、對 AI 的熟悉程度等個人差異均勻分布</div>
+            </div>
+            <div class="s14-foot">組間差異可歸因於實驗操弄</div>
+          </div>
+          <div class="s14-card bot" data-s14="proc">
+            <div>
+              <span class="s14-tag">樣本描述</span>
+              <div class="s14-title">人口統計變項</div>
+              <div class="s14-desc">性別、年齡、身分、教育程度、見面頻率、AI 使用經驗；「關係型態」作探索性分析</div>
+            </div>
+            <div class="s14-foot">AI 使用經驗置於問卷最後，避免事先聯想到 AI</div>
+          </div>
+        </div>
+        <div class="slide-footer-num">14</div>
+      </section>
+
+      <!-- SLIDE 15: 實驗流程 -->
+      <section class="slide" data-slide="15" data-title="實驗流程">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">實驗流程</h2>
+            <span class="interactive-hint">💡 點擊流程步驟 1–9 檢視 Qualtrics 施測細節</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s15-flow-top">
+          <div class="flow-step active" data-step="1" onclick="selectStep(1, this)">
+            <div class="flow-step-head"><span class="flow-num">1</span><span class="flow-title">知情同意</span></div>
+            <div class="flow-desc">說明此為親密關係與道歉相關研究</div>
+          </div>
+          <div class="flow-step" data-step="2" onclick="selectStep(2, this)">
+            <div class="flow-step-head"><span class="flow-num">2</span><span class="flow-title">受試者篩選</span></div>
+            <div class="flow-desc">現役官兵、滿 18 歲、交往或婚姻滿三個月</div>
+          </div>
+          <div class="flow-step" data-step="3" onclick="selectStep(3, this)">
+            <div class="flow-step-head"><span class="flow-num">3</span><span class="flow-title">關係滿意度</span></div>
+            <div class="flow-desc">共變數，情境前測量</div>
+          </div>
+          <div class="flow-step" data-step="4" onclick="selectStep(4, this)">
+            <div class="flow-step-head"><span class="flow-num">4</span><span class="flow-title">情境</span></div>
+            <div class="flow-desc">藉由引導語，請受試者想像發生在自己與伴侶之間</div>
+          </div>
+          <div class="flow-step" data-step="5" onclick="selectStep(5, this)">
+            <div class="flow-step-head"><span class="flow-num">5</span><span class="flow-title">主觀嚴重度</span></div>
+            <div class="flow-desc">情境檢核</div>
+          </div>
+        </div>
+        <div class="s15-flow-mid">
+          <div class="flow-step highlight" data-step="6" onclick="selectStep(6, this)">
+            <div class="flow-step-head"><span class="flow-num">6</span><span class="flow-title">道歉訊息</span></div>
+            <div class="flow-desc">隨機分派六組之一</div>
+          </div>
+          <div class="flow-step" data-step="7" onclick="selectStep(7, this)">
+            <div class="flow-step-head"><span class="flow-num">7</span><span class="flow-title">操弄檢核</span></div>
+            <div class="flow-desc">AI 協助程度、AI 使用動機各 1 題</div>
+          </div>
+          <div class="flow-step highlight" data-step="8" onclick="selectStep(8, this)">
+            <div class="flow-step-head"><span class="flow-num">8</span><span class="flow-title">主要變項、輔助檢核</span></div>
+            <div class="flow-desc">感知違背效價、違背程度 → 感知真誠度 → 寬恕意願</div>
+          </div>
+          <div class="flow-step" data-step="9" onclick="selectStep(9, this)">
+            <div class="flow-step-head"><span class="flow-num">9</span><span class="flow-title">人口統計＋事後說明</span></div>
+            <div class="flow-desc">揭示研究實際內容</div>
+          </div>
+        </div>
+        <div class="s15-inspector" id="s15Inspector">
+          <span><strong>步驟 1｜知情同意：</strong>說明本研究為親密關係與道歉相關研究（不事先暴露 AI 焦點，避免需求特徵），採完全自願與匿名作答。</span>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="pill-btn" style="padding:3px 10px;font-size:12px;" onclick="stepMove(-1)">◀ 上一步</button>
+            <button class="pill-btn active" style="padding:3px 10px;font-size:12px;" onclick="stepMove(1)">下一步 ▶</button>
+          </div>
+        </div>
+        <div class="s15-bottom">
+          <div class="s15-panel">
+            <h4>品質控管</h4>
+            <ul>
+              <li>Qualtrics 線上實驗，約 10-12 分鐘</li>
+              <li>情境與道歉訊息頁<strong>最短停留 30 秒</strong></li>
+              <li><strong>不開放回到上一頁</strong>；並安插 2 題注意力檢核題</li>
+            </ul>
+          </div>
+          <div class="s15-panel">
+            <h4>排除標準</h4>
+            <ul>
+              <li><strong>未符合篩選條件</strong></li>
+              <li><strong>操弄檢核</strong>任一題答錯</li>
+              <li>注意力檢核題未依指示作答</li>
+            </ul>
+          </div>
+          <div class="s15-panel">
+            <h4>研究倫理</h4>
+            <ul>
+              <li>採完全自願、匿名作答</li>
+              <li>情境涉及爭吵，作答過程可隨時停止</li>
+              <li><strong>事後說明</strong>研究主題，情境及道歉訊息均為虛構</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-footer-num">15</div>
+      </section>
+
+      <!-- SLIDE 16: 資料分析方法與預期貢獻 -->
+      <section class="slide" data-slide="16" data-title="資料分析方法與預期貢獻">
+        <div class="slide-header">
+          <div class="slide-title-row">
+            <h2 class="slide-title">資料分析方法與預期貢獻</h2>
+            <span class="interactive-hint">💡 點擊分析階段或貢獻面向聚焦細節</span>
+          </div>
+          <div class="header-rule"></div>
+        </div>
+        <div class="s16-grid">
+          <div class="s16-rows">
+            <div class="s16-row active" onclick="selectS16Row(this)">
+              <div class="s16-num">1</div>
+              <div class="s16-body">
+                <div class="s16-title">資料品質與前置檢驗</div>
+                <div class="s16-desc">排除無效樣本後，利用卡方與單因子變異數分析確認<strong>隨機分派</strong>效果；Cronbach's α 量表信度分析、描述性統計與相關分析；單一樣本 t 檢定檢核主觀嚴重度與違背程度（平均數需 &gt; 中點 4）</div>
+              </div>
+            </div>
+            <div class="s16-row" onclick="selectS16Row(this)">
+              <div class="s16-num">2</div>
+              <div class="s16-body">
+                <div class="s16-title">H1-H3：3 × 2 雙因子共變數分析（ANCOVA）</div>
+                <div class="s16-desc">以感知違背效價為依變項；比較表達落差、情感釐清與未陳述動機之差距；交互作用顯著時進行<strong>單純主效果</strong>分析</div>
+              </div>
+            </div>
+            <div class="s16-row" onclick="selectS16Row(this)">
+              <div class="s16-num">3</div>
+              <div class="s16-body">
+                <div class="s16-title">H4-H7：PROCESS Model 83 分析路徑係數 β</div>
+                <div class="s16-desc">AI 使用動機以指標編碼，以未陳述動機為參照基準；H7 以<strong>調節中介指標（Index）</strong>檢驗，<strong>5,000 次拔靴法</strong>，95% 信賴區間不含 0（Hayes, 2015）</div>
+              </div>
+            </div>
+          </div>
+          <div class="s16-right">
+            <h3>預期貢獻</h3>
+            <div class="s16-contrib-box active" onclick="selectS16Contrib(this)">
+              <span class="navy-tag" style="padding:5px 22px;font-size:16px;margin-bottom:10px;">理論</span>
+              <ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.65;">
+                <li style="margin-bottom:8px;">將期望違背理論延伸至 <strong>AI 輔助的人際關係溝通</strong></li>
+                <li>檢驗 <strong>AI 揭露時附帶說明理由</strong>能否改變接收者評價（Komninos, 2026）</li>
+              </ul>
+            </div>
+            <hr style="border:none;border-top:1px solid #64748B;margin:14px 0;">
+            <div class="s16-contrib-box" onclick="selectS16Contrib(this)">
+              <span class="navy-tag" style="padding:5px 22px;font-size:16px;margin-bottom:10px;">實務</span>
+              <ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.65;">
+                <li>親密關係中，AI 輔助的道歉在<strong>什麼協助程度下說明什麼使用原因</strong>，較可能被伴侶正面看待</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer-num">16</div>
+      </section>
+
+      <!-- SLIDE 17: ENDING -->
+      <section class="slide" data-slide="17" data-title="謝謝聆聽｜敬請指導">
+        <div class="s17-wrap">
+          <div class="s17-rule"></div>
+          <h1 class="s17-thanks">Thanks for Listening</h1>
+          <h2 class="s17-zh">謝謝聆聽　敬請指導</h2>
+          <div class="s17-rule"></div>
+          <div class="s17-meta">報告人：顏廷維　｜　指導教授：孫懋嘉 副教授</div>
+          <div class="s17-dept">國防大學政治作戰學院新聞學系碩士班</div>
+          <div class="s17-qa-bar">
+            <span style="font-size:13px;color:var(--muted);align-self:center;">口試 Q&amp;A 快速跳轉：</span>
+            <button class="pill-btn" onclick="goToSlide(6)">研究架構 (p.6)</button>
+            <button class="pill-btn" onclick="goToSlide(9)">假設總表 (p.9)</button>
+            <button class="pill-btn" onclick="goToSlide(10)">實驗設計 (p.10)</button>
+            <button class="pill-btn" onclick="goToSlide(12)">操弄文本 (p.12)</button>
+            <button class="pill-btn" onclick="goToSlide(13)">變項測量 (p.13)</button>
+            <button class="pill-btn" onclick="goToSlide(16)">統計分析 (p.16)</button>
+          </div>
+        </div>
+        <div class="slide-footer-num">17</div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Bottom Control Bar -->
+  <footer class="bottombar">
+    <div class="nav-controls">
+      <button class="nav-arrow" id="btnPrev" onclick="prevSlide()">← 上一頁</button>
+      <button class="nav-arrow" id="btnNext" onclick="nextSlide()">下一頁 →</button>
+    </div>
+    <div class="progress-track">
+      <span class="slide-counter" id="slideCounter">1 / 17</span>
+      <div class="progress-bar-outer" id="progressOuter" title="點擊跳轉進度">
+        <div class="progress-bar-inner" id="progressInner" style="width: 5.88%;"></div>
+      </div>
+    </div>
+    <div class="shortcut-hints">
+      <span><span class="kbd">←</span> <span class="kbd">→</span> 換頁</span>
+      <span><span class="kbd">G</span> 總覽</span>
+      <span><span class="kbd">N</span> 講稿</span>
+      <span><span class="kbd">F</span> 全螢幕</span>
+    </div>
+  </footer>
+</div>
+
+<!-- Laser dot -->
+<div class="laser-dot" id="laserDot"></div>
+
+<!-- Speaker Notes Drawer -->
+<aside class="notes-drawer" id="notesDrawer">
+  <div class="notes-head">
+    <span id="notesTitle">口試講稿與備忘｜Slide 1</span>
+    <button onclick="toggleNotes()" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
+  </div>
+  <div class="notes-body" id="notesBody"></div>
+</aside>
+
+<!-- Overview Modal -->
+<div class="overview-modal" id="overviewModal">
+  <div class="overview-top">
+    <h2 style="margin:0;font-size:20px;">簡報總覽（點擊任一投影片跳轉）</h2>
+    <button class="tool-btn" onclick="toggleOverview()">✕ 關閉 (Esc)</button>
+  </div>
+  <div class="overview-grid" id="overviewGrid"></div>
+</div>
+
+<script>
+  const TOTAL_SLIDES = 17;
+  let currentSlide = 1;
+
+  // Slide scaling to fit viewport cleanly
+  function scaleStage() {
+    const vp = document.getElementById('stageViewport');
+    const stage = document.getElementById('slideStage');
+    const padW = 28, padH = 28;
+    const availW = Math.max(320, vp.clientWidth - padW);
+    const availH = Math.max(240, vp.clientHeight - padH);
+    const scale = Math.min(availW / 1280, availH / 720, 1.35);
+    stage.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener('resize', scaleStage);
+
+  // Navigation
+  function goToSlide(n) {
+    if (n < 1) n = 1;
+    if (n > TOTAL_SLIDES) n = TOTAL_SLIDES;
+    currentSlide = n;
+
+    document.querySelectorAll('.slide').forEach(el => {
+      el.classList.toggle('active', Number(el.dataset.slide) === n);
+    });
+
+    document.getElementById('slideCounter').textContent = `${n} / ${TOTAL_SLIDES}`;
+    document.getElementById('progressInner').style.width = `${(n / TOTAL_SLIDES) * 100}%`;
+    document.getElementById('btnPrev').disabled = (n === 1);
+    document.getElementById('btnNext').disabled = (n === TOTAL_SLIDES);
+
+    // Chapter highlight
+    const chapMap = [
+      [1, 1], [2, 4], [5, 6], [7, 9], [10, 12], [13, 15], [16, 17]
+    ];
+    document.querySelectorAll('.chap-btn').forEach((btn, idx) => {
+      const [s, e] = chapMap[idx];
+      btn.classList.toggle('active', n >= s && n <= e);
+    });
+
+    updateNotes(n);
+    history.replaceState(null, '', `#slide=${n}`);
+  }
+  function nextSlide() { if (currentSlide < TOTAL_SLIDES) goToSlide(currentSlide + 1); }
+  function prevSlide() { if (currentSlide > 1) goToSlide(currentSlide - 1); }
+
+  document.querySelectorAll('.chap-btn').forEach(btn => {
+    btn.addEventListener('click', () => goToSlide(Number(btn.dataset.jump)));
+  });
+
+  document.getElementById('progressOuter').addEventListener('click', (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const target = Math.max(1, Math.ceil(ratio * TOTAL_SLIDES));
+    goToSlide(target);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault(); nextSlide();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); prevSlide();
+    } else if (e.key === 'Home') {
+      goToSlide(1);
+    } else if (e.key === 'End') {
+      goToSlide(TOTAL_SLIDES);
+    } else if (e.key.toLowerCase() === 'g') {
+      toggleOverview();
+    } else if (e.key.toLowerCase() === 'n') {
+      toggleNotes();
+    } else if (e.key.toLowerCase() === 'f') {
+      toggleFullscreen();
+    } else if (e.key.toLowerCase() === 'l') {
+      toggleLaser();
+    } else if (e.key === 'Escape') {
+      document.getElementById('overviewModal').classList.remove('open');
+      document.getElementById('notesDrawer').classList.remove('open');
+      document.getElementById('btnOverview').classList.remove('active');
+      document.getElementById('btnNotes').classList.remove('active');
+    }
+  });
+
+  // Laser pointer
+  function toggleLaser() {
+    document.body.classList.toggle('laser-on');
+    document.getElementById('btnLaser').classList.toggle('active');
+  }
+  document.getElementById('btnLaser').addEventListener('click', toggleLaser);
+  document.addEventListener('mousemove', (e) => {
+    if (!document.body.classList.contains('laser-on')) return;
+    const dot = document.getElementById('laserDot');
+    dot.style.left = `${e.clientX}px`;
+    dot.style.top = `${e.clientY}px`;
+  });
+
+  // Fullscreen
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+      document.getElementById('btnFullscreen').classList.add('active');
+    } else {
+      document.exitFullscreen().catch(() => {});
+      document.getElementById('btnFullscreen').classList.remove('active');
+    }
+  }
+  document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+
+  // Overview modal
+  function buildOverview() {
+    const grid = document.getElementById('overviewGrid');
+    grid.innerHTML = '';
+    document.querySelectorAll('.slide').forEach(s => {
+      const num = Number(s.dataset.slide);
+      const title = s.dataset.title || `Slide ${num}`;
+      const card = document.createElement('div');
+      card.className = 'ov-card' + (num === currentSlide ? ' current' : '');
+      card.innerHTML = `
+        <div>
+          <span class="ov-num">Slide ${num}</span>
+          <div class="ov-title">${title}</div>
+        </div>
+        <div class="ov-desc">${SLIDE_NOTES[num]?.summary || ''}</div>
+      `;
+      card.onclick = () => {
+        goToSlide(num);
+        toggleOverview();
+      };
+      grid.appendChild(card);
+    });
+  }
+  function toggleOverview() {
+    const modal = document.getElementById('overviewModal');
+    const willOpen = !modal.classList.contains('open');
+    if (willOpen) buildOverview();
+    modal.classList.toggle('open', willOpen);
+    document.getElementById('btnOverview').classList.toggle('active', willOpen);
+  }
+  document.getElementById('btnOverview').addEventListener('click', toggleOverview);
+
+  // Speaker Notes Data (strictly grounded in the 17 slides & PROJECT.md)
+  const SLIDE_NOTES = {
+    1: {
+      summary: '題目、報告人、指導教授與口試資訊。',
+      talk: '各位口試委員大家好，我是國防大學新聞學系碩士班顏廷維，指導教授為孫懋嘉副教授。今天報告的論文計畫書題目為「期望違背視角下的 AI 輔助親密關係道歉：使用動機與協助程度對寬恕意願的影響」。'
+    },
+    2: {
+      summary: '關係貶值 → 道歉代價與真誠 → AI 降低代價的張力。',
+      talk: '研究背景可分三步：首先，伴侶間最常見的批評等冒犯事件會引發「關係貶值」；其次，傳統道歉透過承認過錯與付出情緒心力等「代價」讓接收者感知真誠並促成寬恕；第三，生成式 AI 大幅降低撰寫訊息的心力，使道歉代價被打折扣。'
+    },
+    3: {
+      summary: '既有負面效果文獻、歸因條件與親密關係研究缺口。',
+      talk: '既有研究顯示一旦揭露道歉有 AI 參與，信任與寬恕意願通常下降；但後續研究指出關鍵在於接收者對「對方為何使用 AI」的解讀。過去說明使用原因的研究多集中在商業與組織情境且效果有限，親密關係中主動說明動機能否改善評價，是本研究要填補的缺口。'
+    },
+    4: {
+      summary: '以 EVT 連結「說法（動機）」與「做法（協助程度）」及 RQ1–RQ3。',
+      talk: '本研究以期望違背理論（EVT）為視角，同時檢視發送者的「說法」（使用 AI 的動機）與「做法」（AI 實際參與程度），透過 RQ1 問兩者與言行不一對解讀的影響，RQ2 問解讀如何影響真誠與寬恕，RQ3 檢驗整體調節式中介機制。'
+    },
+    5: {
+      summary: 'EVT 核心主張、預期/規範期望與違背效價雙向路徑。',
+      talk: '在親密關係的規範性期望下，道歉應展現真心與努力，因此使用 AI 屬於偏離期望且意義模糊的違背行為。但依據 EVT，違背不必然負向，關鍵在接收者賦予的正負「違背效價」——若解讀為慎重則是正向違背，解讀為敷衍則是負向違背。'
+    },
+    6: {
+      summary: '圖 3-1 研究架構圖（X, W, M1, M2, Y 與共變數）。',
+      talk: '這是本研究的架構圖（圖 3-1）。自變項為三水準的 AI 使用動機（以未陳述動機為基準），調節變項為 AI 協助程度（輕度 vs. 重度），依序透過感知違背效價（M1）與感知真誠度（M2）影響寬恕意願（Y），並控制情境前測量的關係滿意度。'
+    },
+    7: {
+      summary: 'H1–H3 推導：動機主效果、協助程度主效果與言行一致交互作用。',
+      talk: 'H1 預測表達落差動機較未陳述動機產生更正向的違背效價；H2 預測重度協助較輕度協助產生更負向的違背效價；H3 則強調接收者會「以做法檢驗說法」——當表達落差搭配重度協助時，做法會推翻說法，導致輕重度協助間的效價落差顯著大於未陳述動機組。'
+    },
+    8: {
+      summary: 'H4–H6 序列中介路徑與 H7 調節式中介指標。',
+      talk: 'H4–H6 推導違背效價正向影響真誠度與寬恕意願，真誠度亦正向影響寬恕意願。H7 整合成完整的調節中介路徑：相較於未陳述動機，表達落差動機經 M1 與 M2 對寬恕意願的序列間接效果，在輕度協助下會比在重度協助下更為正向。'
+    },
+    9: {
+      summary: 'H1–H7 總表與雙軌檢驗方法（ANCOVA + PROCESS Model 83）。',
+      talk: '這張表整理了 H1 至 H7 的對應路徑與統計方法。H1–H3 採 3×2 雙因子共變數分析（ANCOVA）檢驗交互作用與計畫比較；H4–H7 則以 Hayes PROCESS Model 83 檢驗序列路徑與調節中介指標。'
+    },
+    10: {
+      summary: '3×2 受試者間實驗設計、國軍官兵抽樣與 G*Power 樣本估算。',
+      talk: '實驗採 3×2 受試者間設計共六組。研究對象選取聚少離多、高度仰賴文字維繫關係的國軍官兵（滿 18 歲且交往／婚姻滿 3 個月），採立意抽樣線上填答。G*Power 估算至少需 244 份，預計正式回收約 280 份，並先進行 60 人問卷預測。'
+    },
+    11: {
+      summary: '表 3-1 傷害情境與六組一致的 LINE 道歉本文。',
+      talk: '刺激物設計以第二人稱帶入官兵晚間通話爭吵的情境（伴侶言語批評產生關係貶值），隔天早上收到 LINE 道歉訊息。六組的傷害情境與道歉本文完全相同，僅中間標記處依表 3-2 置換 AI 段落，確保比較的是動機與協助程度而非文字品質。'
+    },
+    12: {
+      summary: '表 3-2 操弄段落組裝公式（動機子句＋協助程度子句）與操弄檢核。',
+      talk: '表 3-2 展示六組 AI 段落的模組化組裝方式，每組均由「使用動機子句＋協助程度子句」組成。並在主要變項測量前設置 2 題操弄檢核題確認受試者正確辨識伴侶使用 AI 的方式與是否有說明原因。'
+    },
+    13: {
+      summary: 'M1 (Afifi & Metts)、M2 (Lim et al.) 與 Y (Paleari et al. MOFS)。',
+      talk: '主要變項皆採用具良好信度之既定量表：感知違背效價為 3 題七點語意差異量表；感知真誠度為 3 題七點 Likert 量表；寬恕意願採用 Paleari 等人 10 題 MOFS 配偶特定冒犯寬恕量表，涵蓋善意 4 題與反向計分之怨恨迴避 6 題。'
+    },
+    14: {
+      summary: '六項控制因素：共變數、情境／輔助檢核與隨機分派。',
+      talk: '控制因素包含六個面向：關係滿意度置於情境前作為共變數；情境後以主觀嚴重度與違背程度做檢核；刺激物除 AI 段落外完全一致；平台隨機平均分派；人口統計與 AI 使用經驗則置於問卷最後避免事先提示。'
+    },
+    15: {
+      summary: 'Qualtrics 9 步驟施測流程、30 秒停留控管與研究倫理。',
+      talk: '實驗於 Qualtrics 進行約 10–12 分鐘，共九個步驟。品管上設定情境與道歉頁面最短停留 30 秒且不可回上一頁，並安插 2 題注意力檢核；完成後進行事後說明（Debriefing），告知情境與訊息皆為虛構。'
+    },
+    16: {
+      summary: '資料前測檢驗、ANCOVA、5,000 次拔靴法與理論／實務貢獻。',
+      talk: '分析分三階段：先確認隨機分派、信度與單一樣本 t 檢定檢核嚴重度與違背程度是否大於中點 4；次以 ANCOVA 檢驗 H1–H3；再以 PROCESS Model 83 進行 5,000 次拔靴法檢驗 H4–H7。預期在理論上延伸 EVT 至 AI 輔助人際道歉，實務上找出兼顧誠意與協助的具體溝通條件。'
+    },
+    17: {
+      summary: '結束頁與委員 Q&A 快速跳轉。',
+      talk: '以上是我的碩士論文計畫書報告，敬請各位口試委員不吝指正。'
+    }
+  };
+
+  function updateNotes(n) {
+    const data = SLIDE_NOTES[n];
+    if (!data) return;
+    document.getElementById('notesTitle').textContent = `口試講稿與備忘｜Slide ${n}`;
+    document.getElementById('notesBody').innerHTML = `
+      <h4>本頁核心摘要</h4>
+      <p>${data.summary}</p>
+      <h4>建議口頭說明</h4>
+      <p>${data.talk}</p>
+    `;
+  }
+  function toggleNotes() {
+    const drawer = document.getElementById('notesDrawer');
+    drawer.classList.toggle('open');
+    document.getElementById('btnNotes').classList.toggle('active', drawer.classList.contains('open'));
+  }
+  document.getElementById('btnNotes').addEventListener('click', toggleNotes);
+
+  // Slide 2 interactive
+  const S2_TEXTS = {
+    1: '<strong>階段 1 焦點（關係貶值）：</strong>冒犯事件讓接收者感到不被重視，因此需要高誠意的道歉來重建關係價值。',
+    2: '<strong>階段 2 焦點（道歉的代價）：</strong>面子受損與投入情緒心力構成「誠意訊號」，接收者據此推論發送者的悔意並決定是否寬恕。',
+    3: '<strong>階段 3 焦點（AI 介入的雙面刃）：</strong>AI 雖降低撰寫門檻、成為常見求助工具，卻也同時折損了道歉原本仰賴的代價訊號。'
+  };
+  function selectS2(idx) {
+    document.querySelectorAll('.s2-card').forEach(c => c.classList.toggle('is-selected', Number(c.dataset.s2) === idx));
+    document.getElementById('s2Insight').innerHTML = `<span>${S2_TEXTS[idx]}</span><span style="color:var(--navy);font-weight:700;white-space:nowrap;">點選卡片 1 → 2 → 3 檢視矛盾</span>`;
+  }
+
+  // Slide 3 interactive
+  const S3_TEXTS = {
+    1: '<strong>現況（既有文獻）：</strong>僅揭露「有使用 AI」通常會觸發負面扣分，即使道歉文字內容完全一致。',
+    2: '<strong>轉機（重要條件）：</strong>若接收者將使用 AI 解讀為「有心意但需要表達協助」，負面影響並非絕對。',
+    3: '<strong>缺口（本研究切入點）：</strong>既有解釋原因研究偏重商業與組織場景；在重視情感真誠的親密關係中，主動說明動機是否有效亟待驗證。'
+  };
+  function selectS3(idx) {
+    document.querySelectorAll('.s3-row').forEach(r => r.classList.toggle('is-selected', Number(r.dataset.s3) === idx));
+    document.getElementById('s3Note').innerHTML = S3_TEXTS[idx];
+  }
+
+  // Slide 4 interactive
+  const RQ_NOTES = {
+    1: '<strong>RQ1 焦點：</strong>檢驗「說法（動機）× 做法（協助程度）」對感知違背效價之主效果與交互作用（<strong>H1–H3</strong>，ANCOVA）。',
+    2: '<strong>RQ2 焦點：</strong>檢驗接收者的違背效價解讀如何影響感知真誠度與寬恕意願，以及真誠度的中介角色（<strong>H4–H6</strong>）。',
+    3: '<strong>RQ3 焦點：</strong>整合檢驗動機是否透過違背效價與真誠度影響寬恕，並受協助程度調節（<strong>H7</strong>，PROCESS Model 83）。'
+  };
+  function selectRQ(rq) {
+    document.querySelectorAll('.s4-rq-row').forEach(r => r.classList.toggle('is-selected', Number(r.dataset.rqbtn) === rq));
+    document.querySelectorAll('.hl-token').forEach(t => {
+      const list = t.dataset.rq.split(',').map(Number);
+      t.classList.toggle('lit', list.includes(rq));
+    });
+    document.getElementById('s4MapCard').innerHTML = RQ_NOTES[rq];
+  }
+
+  // Slide 5 interactive
+  function selectEvt(type) {
+    document.getElementById('evtPosBtn').classList.toggle('active', type === 'pos');
+    document.getElementById('evtNegBtn').classList.toggle('active', type === 'neg');
+    const readout = document.getElementById('evtReadout');
+    if (type === 'pos') {
+      readout.style.borderLeftColor = 'var(--pos)';
+      readout.innerHTML = '<strong>正向違背路徑：</strong>若使用動機合理且實際參與適度（如表達落差＋輕度修飾），接收者傾向解讀為「怕說不好而更慎重」，進而提升真誠判斷與寬恕意願。';
+    } else {
+      readout.style.borderLeftColor = 'var(--neg)';
+      readout.innerHTML = '<strong>負向違背路徑：</strong>若未說明動機或 AI 過度代勞（如重度協助、甚至說法與做法矛盾），接收者容易解讀為「缺乏誠意與敷衍」，導致不願寬恕。';
+    }
+  }
+
+  // Slide 6 interactive
+  const S6_NODE_INFO = {
+    X: '<strong>自變項 X｜AI 使用動機：</strong>三水準實驗操弄（表達落差、情感釐清、未陳述動機），以未陳述動機為參照基準。',
+    W: '<strong>調節變項 W｜AI 協助程度：</strong>兩水準實驗操弄（輕度協助＝修飾語氣；重度協助＝提供經過後由 AI 產出），調節 X→M1 與整體間接效果。',
+    M1: '<strong>第一階段中介變項 M1｜感知違背效價：</strong>對「伴侶使用 AI 協助撰寫道歉」行為的正負評價（Afifi & Metts, 1998，3 題語意差異）。',
+    M2: '<strong>第二階段中介變項 M2｜感知真誠度：</strong>判斷該則道歉是否出於真心誠意（Lim et al., 2025，3 題 Likert）。',
+    Y: '<strong>核心依變項 Y｜寬恕意願：</strong>放下怨恨迴避並願意和解（Paleari et al., 2009 MOFS，10 題含正向善意與反向怨恨迴避）。',
+    C: '<strong>共變數｜關係滿意度：</strong>置於情境前測量（4 題七點量尺），於 ANCOVA 與 PROCESS Model 83 各路徑納入控制。'
+  };
+  const S6_PATH_INFO = {
+    H1: '<strong>H1（X → M1）：</strong>三種 AI 使用動機在感知違背效價上存在差異；相較於未陳述動機，陳述表達落差動機者效價較正向（ANCOVA）。',
+    H2: '<strong>H2（W → M1）：</strong>相較於輕度協助，重度協助使感知違背效價較為負向（ANCOVA 主效果）。',
+    H3: '<strong>H3（X × W → M1）：</strong>AI 協助程度調節使用動機對感知違背效價的效果；表達落差動機者在輕重度協助間的效價差距較大（ANCOVA 交互作用）。',
+    H4: '<strong>H4（M1 → M2）：</strong>感知違背效價正向影響感知真誠度（PROCESS Model 83 路徑係數）。',
+    H5: '<strong>H5（M2 → Y）：</strong>感知真誠度正向影響寬恕意願（PROCESS Model 83 路徑係數，控制關係滿意度）。',
+    H6: '<strong>H6（M1 → Y）：</strong>感知違背效價直接正向影響寬恕意願——做法本身違反關係規則即足以構成不原諒的理由。'
+  };
+  function clearS6Highlight() {
+    document.querySelectorAll('#s6Svg .svg-node, #s6Svg .svg-path').forEach(el => el.classList.remove('active', 'lit'));
+    document.querySelectorAll('.s6-var-card').forEach(el => el.classList.remove('active'));
+  }
+  function selectS6Node(key) {
+    clearS6Highlight();
+    const mapId = { X: 'nodeX', W: 'nodeW', M1: 'nodeM1', M2: 'nodeM2', Y: 'nodeY', C: 'nodeC' };
+    document.getElementById(mapId[key])?.classList.add('active');
+    document.querySelector(`.s6-var-card[data-s6c="${key}"]`)?.classList.add('active');
+    document.getElementById('s6Inspector').innerHTML = `<span>${S6_NODE_INFO[key]}</span>`;
+  }
+  function selectS6Path(h) {
+    clearS6Highlight();
+    document.getElementById(`path${h}`)?.classList.add('lit');
+    document.getElementById('s6Inspector').innerHTML = `<span>${S6_PATH_INFO[h]}</span>`;
+  }
+  function resetS6() {
+    clearS6Highlight();
+    document.getElementById('s6Inspector').innerHTML = `<span><strong>互動檢視：</strong>點擊上方圖中的任一變項節點或假設箭頭（H1–H6），可即時查看路徑定義與檢驗方法。</span><span style="color:var(--navy);font-weight:700;">PROCESS Model 83 + 3×2 ANCOVA</span>`;
+  }
+  let h7Timer = null;
+  function animateH7() {
+    if (h7Timer) clearInterval(h7Timer);
+    clearS6Highlight();
+    const steps = [
+      () => { document.getElementById('nodeX').classList.add('active'); document.getElementById('nodeW').classList.add('active'); document.getElementById('pathH1').classList.add('lit'); document.getElementById('pathH3').classList.add('lit'); },
+      () => { document.getElementById('nodeM1').classList.add('active'); document.getElementById('pathH4').classList.add('lit'); },
+      () => { document.getElementById('nodeM2').classList.add('active'); document.getElementById('pathH5').classList.add('lit'); },
+      () => { document.getElementById('nodeY').classList.add('active'); }
+    ];
+    document.getElementById('s6Inspector').innerHTML = `<span><strong>H7 序列調節中介路徑：</strong>AI 使用動機 (受協助程度調節) → 感知違背效價 (M1) → 感知真誠度 (M2) → 寬恕意願 (Y)（5,000 次拔靴法檢驗）。</span>`;
+    let i = 0;
+    steps[0]();
+    h7Timer = setInterval(() => {
+      i++;
+      if (i >= steps.length) { clearInterval(h7Timer); return; }
+      steps[i]();
+    }, 550);
+  }
+
+  // Slide 7 sim
+  function selectS7Sim(mode) {
+    document.getElementById('s7BtnOk').classList.toggle('active', mode === 'ok');
+    document.getElementById('s7BtnBad').classList.toggle('active', mode === 'bad');
+    const box = document.getElementById('s7SimBox');
+    if (mode === 'ok') {
+      box.style.background = 'var(--pos-bg)';
+      box.style.color = '#064E3B';
+      box.style.borderLeftColor = 'var(--pos)';
+      box.innerHTML = '<strong>✔ 做法結合說法：</strong>宣稱只怕說不好（表達落差），實際也僅請 AI 調整語氣（輕度協助）→ 接收者檢驗後認為說法可信，違背效價較正向。';
+    } else {
+      box.style.background = 'var(--neg-bg)';
+      box.style.color = '#7F1D1D';
+      box.style.borderLeftColor = 'var(--neg)';
+      box.innerHTML = '<strong>✖ 說法被做法推翻：</strong>宣稱知道想說什麼（表達落差），卻交由 AI 全部寫出（重度協助）→ 傳遞言行矛盾訊號，使違背效價偏向負面。';
+    }
+  }
+
+  // Slide 8 interactive
+  function selectS8(h) {
+    document.querySelectorAll('.s8-hrow, .s8-right').forEach(el => el.classList.toggle('active', el.dataset.s8 === h));
+    const segX = document.getElementById('segX');
+    const segM1 = document.getElementById('segM1');
+    const segM2 = document.getElementById('segM2');
+    const segY = document.getElementById('segY');
+    [segX, segM1, segM2, segY].forEach(s => { s.style.background = 'transparent'; s.style.color = '#111827'; s.style.fontWeight = '400'; });
+    const hi = (el) => { el.style.background = '#DBEAFE'; el.style.color = '#1E3A8A'; el.style.fontWeight = '800'; };
+    if (h === 'H4') { hi(segM1); hi(segM2); }
+    else if (h === 'H5') { hi(segM2); hi(segY); }
+    else if (h === 'H6') { hi(segM1); hi(segY); }
+    else { hi(segX); hi(segM1); hi(segM2); hi(segY); }
+  }
+
+  // Slide 9 interactive
+  function filterS9(type, btn) {
+    btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.s9-row').forEach(r => {
+      r.classList.toggle('dimmed', type !== 'all' && r.dataset.method !== type);
+    });
+  }
+  function selectS9Row(row, msg) {
+    document.querySelectorAll('.s9-row').forEach(r => r.classList.remove('active-row'));
+    row.classList.add('active-row');
+    document.getElementById('s9Detail').textContent = msg;
+  }
+
+  // Slide 10 interactive
+  const S10_GROUPS = {
+    1: '<strong>第 1 組（表達落差 × 輕度協助）：</strong>「說法與做法一致」組合——宣稱知道想說什麼、怕說不好，實際也僅由 AI 修飾語氣。預期感知違背效價最正向。（預測各約 10 人）',
+    2: '<strong>第 2 組（表達落差 × 重度協助）：</strong>「說法與做法不一致」核心組——宣稱自己知道想說什麼，卻由 AI 代為撰寫整段話。檢驗 H3「說法被做法推翻」效果。',
+    3: '<strong>第 3 組（情感釐清 × 輕度協助）：</strong>發送者說明先和 AI 聊過以整理思緒，再自己寫好並請 AI 調整語氣。觀察「情感整理」動機在輕度協助下之評價。',
+    4: '<strong>第 4 組（情感釐清 × 重度協助）：</strong>發送者說明先和 AI 整理感受，再把經過告訴 AI 並由 AI 寫出這段話。探討雙重 AI 參與之違背效價反應。',
+    5: '<strong>第 5 組（未陳述動機 × 輕度協助）：</strong>基準對照組（輕度）——僅揭露自己先寫好、再請 AI 調整語氣，未說明為何求助 AI。',
+    6: '<strong>第 6 組（未陳述動機 × 重度協助）：</strong>基準對照組（重度）——僅揭露把事情經過告訴 AI、請 AI 寫了這段話，未說明動機。預期評價最負向。'
+  };
+  function selectS10Group(g, td) {
+    document.querySelectorAll('.cell-group').forEach(c => c.classList.remove('active'));
+    td.classList.add('active');
+    document.getElementById('s10CellInfo').innerHTML = S10_GROUPS[g];
+  }
+
+  // Slide 11 view toggle
+  function toggleS11View(view) {
+    document.getElementById('s11BtnTable').classList.toggle('active', view === 'table');
+    document.getElementById('s11BtnLine').classList.toggle('active', view === 'line');
+    document.getElementById('s11TableView').style.display = (view === 'table') ? 'flex' : 'none';
+    document.getElementById('s11LineView').style.display = (view === 'line') ? 'flex' : 'none';
+  }
+
+  // Slide 12 Manipulation Builder
+  let s12Motive = 'gap';
+  let s12Assist = 'light';
+  const S12_MOTIVE_MAP = {
+    gap: { label: '表達落差', clause: '我很清楚自己想說什麼，只是怕自己說不好又讓你更難過，所以', heavyPrefix: '我很清楚自己想說什麼，只是怕自己說不好又讓你更難過，所以', check: '有說明（清楚想說什麼，只是怕說不好）' },
+    clarify: { label: '情感釐清', clause: '昨晚之後我的思緒很亂，一時理不清自己的感受，所以先和 AI 聊過、把感受整理清楚，', heavyPrefix: '昨晚之後我的思緒很亂，一時理不清自己的感受，所以先和 AI 聊過、把感受整理清楚，再', check: '有說明（思緒很亂、藉 AI 整理感受）' },
+    none: { label: '未陳述動機', clause: '', heavyPrefix: '', check: '未說明原因（僅交代如何使用 AI）' }
+  };
+  const S12_ASSIST_MAP = {
+    light: { label: '輕度協助', clause: '這段話是我自己先寫好，再請 AI 幫我把語氣調整得更妥當。', check: '自己先寫好，再請 AI 調整語氣（輕度協助）' },
+    heavy: { label: '重度協助', clauseWithMotive: '把事情經過告訴 AI，請 AI 幫我寫了這段話。', clauseRaw: '我把事情經過告訴 AI，請 AI 幫我寫了這段話。', check: '告訴 AI 事情經過，由 AI 寫這段話（重度協助）' }
+  };
+  const S12_GROUP_NUM = {
+    'gap_light': 1, 'gap_heavy': 2,
+    'clarify_light': 3, 'clarify_heavy': 4,
+    'none_light': 5, 'none_heavy': 6
+  };
+  function renderS12() {
+    const key = `${s12Motive}_${s12Assist}`;
+    const gNum = S12_GROUP_NUM[key];
+    const mInfo = S12_MOTIVE_MAP[s12Motive];
+    const aInfo = S12_ASSIST_MAP[s12Assist];
+
+    document.getElementById('s12GroupTag').textContent = `第 ${gNum} 組：${mInfo.label} × ${aInfo.label}`;
+
+    const pill = document.getElementById('s12ConsPill');
+    pill.className = 's12-consistency-pill';
+    if (key === 'gap_light') { pill.classList.add('match'); pill.textContent = '言行一致｜做法結合說法'; }
+    else if (key === 'gap_heavy') { pill.classList.add('mismatch'); pill.textContent = '言行衝突｜說法可能被做法推翻'; }
+    else if (s12Motive === 'clarify') { pill.classList.add('match'); pill.textContent = s12Assist === 'light' ? '情感整理＋輕度修飾' : '情感整理＋重度代寫'; }
+    else { pill.classList.add('neutral'); pill.textContent = '未陳述動機｜參照基準組'; }
+
+    let motiveHtml = '';
+    let assistHtml = '';
+    if (s12Motive === 'gap' && s12Assist === 'light') {
+      motiveHtml = `<span class="clause-motive">${mInfo.clause}</span>`;
+      assistHtml = `<span class="clause-assist">${aInfo.clause}</span>`;
+    } else if (s12Motive === 'gap' && s12Assist === 'heavy') {
+      motiveHtml = `<span class="clause-motive">${mInfo.heavyPrefix}</span>`;
+      assistHtml = `<span class="clause-assist">我${aInfo.clauseWithMotive}</span>`;
+    } else if (s12Motive === 'clarify' && s12Assist === 'light') {
+      motiveHtml = `<span class="clause-motive">${mInfo.clause}</span>`;
+      assistHtml = `<span class="clause-assist">${aInfo.clause}</span>`;
+    } else if (s12Motive === 'clarify' && s12Assist === 'heavy') {
+      motiveHtml = `<span class="clause-motive">${mInfo.heavyPrefix}</span>`;
+      assistHtml = `<span class="clause-assist">${aInfo.clauseWithMotive}</span>`;
+    } else if (s12Motive === 'none' && s12Assist === 'light') {
+      assistHtml = `<span class="clause-assist">${aInfo.clause}</span>`;
+    } else {
+      assistHtml = `<span class="clause-assist">${aInfo.clauseRaw}</span>`;
+    }
+
+    document.getElementById('s12MsgBox').innerHTML = `「昨天晚上的事，我想跟你說聲對不起。<u>${motiveHtml}${assistHtml}</u>你打電話來是因為心情不好想找我說話⋯⋯」`;
+    document.getElementById('s12CheckAns').innerHTML = `<strong>第 ${gNum} 組操弄檢核正解：</strong><br>1. 協助程度：${aInfo.check}<br>2. 使用動機：${mInfo.check}`;
+  }
+  function setS12Motive(m, btn) {
+    s12Motive = m;
+    btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderS12();
+  }
+  function setS12Assist(a, btn) {
+    s12Assist = a;
+    btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderS12();
+  }
+  function toggleS12Mode(mode) {
+    document.getElementById('s12ModeBuilder').classList.toggle('active', mode === 'builder');
+    document.getElementById('s12ModeMatrix').classList.toggle('active', mode === 'matrix');
+    document.getElementById('s12BuilderView').style.display = (mode === 'builder') ? 'flex' : 'none';
+    document.getElementById('s12MatrixView').style.display = (mode === 'matrix') ? 'flex' : 'none';
+  }
+
+  // Slide 13 interactive
+  let s13ActiveIdx = 0;
+  let s13Score = 6;
+  const S13_DEMOS = [
+    { title: 'M1 感知違背效價｜七點語意差異試點', sub: '3 題語意差異（Afifi & Metts, 1998；分數越高評價越正向）', left: '非常負向／不可接受', right: '非常正向／可接受' },
+    { title: 'M2 感知真誠度｜七點 Likert 試點', sub: '3 題 Likert 量尺（Lim et al., 2025；分數越高越真誠）', left: '非常不同意（不真誠）', right: '非常同意（很真誠）' },
+    { title: 'Y 寬恕意願 MOFS｜七點 Likert 試點', sub: '善意 4 題 ＋ 怨恨迴避 6 題反向計分（Paleari et al., 2009）', left: '非常不同意', right: '非常同意（高寬恕）' }
+  ];
+  function selectS13(idx, tr) {
+    s13ActiveIdx = idx;
+    document.querySelectorAll('.s13-row').forEach(r => r.classList.remove('active'));
+    tr.classList.add('active');
+    const d = S13_DEMOS[idx];
+    document.getElementById('s13DemoTitle').textContent = d.title;
+    document.getElementById('s13DemoSub').textContent = d.sub;
+    document.getElementById('s13LeftAnchor').textContent = d.left;
+    document.getElementById('s13RightAnchor').textContent = d.right;
+    setLikert(s13Score);
+  }
+  function setLikert(val) {
+    s13Score = val;
+    document.querySelectorAll('.likert-dot').forEach((d, idx) => d.classList.toggle('active', idx + 1 === val));
+    const names = ['感知違背效價', '感知真誠度', '寬恕意願（怨恨迴避題需反向計分）'];
+    const tone = val > 4 ? '高於中點 4，偏向正向評價' : (val === 4 ? '位於量尺中點 4（中立）' : '低於中點 4，偏向負向評價');
+    document.getElementById('s13Readout').innerHTML = `目前選擇 <strong>${val} 分</strong>（${names[s13ActiveIdx]}）：${tone}。`;
+  }
+
+  // Slide 14 interactive
+  function filterS14(type, btn) {
+    btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.s14-card').forEach(c => {
+      c.classList.toggle('dimmed', type !== 'all' && c.dataset.s14 !== type);
+    });
+  }
+
+  // Slide 15 interactive
+  let s15Step = 1;
+  const S15_DETAILS = {
+    1: '<strong>步驟 1｜知情同意：</strong>說明本研究為親密關係與道歉相關研究（不事先暴露 AI 焦點，避免需求特徵），採完全自願與匿名作答。',
+    2: '<strong>步驟 2｜受試者篩選：</strong>檢核是否為現役國軍官兵、年滿 18 歲、且目前處於交往或婚姻關係滿三個月；未符條件者依排除標準篩除。',
+    3: '<strong>步驟 3｜關係滿意度（共變數）：</strong>置於傷害情境前測量（4 題七點量尺），避免後續爭吵情境污染既有的關係滿意度評分。',
+    4: '<strong>步驟 4｜傷害情境閱讀：</strong>透過第二人稱引導語請官兵想像晚間通話遭拒與批評情節；頁面設定<strong>最短停留 30 秒</strong>且不開放回上一頁。',
+    5: '<strong>步驟 5｜主觀嚴重度（情境檢核）：</strong>2 題七點量尺確認受試者確實感受到情境中的冒犯傷害（分析時檢驗平均數需顯著高於中點 4）。',
+    6: '<strong>步驟 6｜道歉訊息刺激物：</strong>Qualtrics 隨機平均分派至六組之一，呈現隔天早上的 LINE 道歉訊息；同樣設定<strong>最短停留 30 秒</strong>。',
+    7: '<strong>步驟 7｜操弄檢核（2 題）：</strong>立即測量「AI 協助程度」與「AI 使用動機」，置於主要依變項前，任一題答錯即列為無效樣本。',
+    8: '<strong>步驟 8｜主要變項與輔助檢核：</strong>依序測量感知違背效價（M1）、違背程度輔助檢核 → 感知真誠度（M2）→ 寬恕意願（Y），並安插 2 題注意力檢核。',
+    9: '<strong>步驟 9｜人口統計＋事後說明：</strong>蒐集性別、年齡、身分、見面頻率與 AI 使用經驗（置於最後），最後揭示研究主題並說明情境為虛構。'
+  };
+  function selectStep(step, el) {
+    s15Step = step;
+    document.querySelectorAll('.flow-step').forEach(s => s.classList.toggle('active', Number(s.dataset.step) === step));
+    document.getElementById('s15Inspector').firstElementChild.innerHTML = S15_DETAILS[step];
+  }
+  function stepMove(delta) {
+    let next = s15Step + delta;
+    if (next < 1) next = 9;
+    if (next > 9) next = 1;
+    const el = document.querySelector(`.flow-step[data-step="${next}"]`);
+    selectStep(next, el);
+  }
+
+  // Slide 16 interactive
+  function selectS16Row(row) {
+    document.querySelectorAll('.s16-row').forEach(r => r.classList.remove('active'));
+    row.classList.add('active');
+  }
+  function selectS16Contrib(box) {
+    document.querySelectorAll('.s16-contrib-box').forEach(b => b.classList.remove('active'));
+    box.classList.add('active');
+  }
+
+  // Init
+  renderS12();
+  scaleStage();
+  const hashMatch = location.hash.match(/slide=(\d+)/);
+  goToSlide(hashMatch ? Number(hashMatch[1]) : 1);
+</script>
+</body>
+</html>
